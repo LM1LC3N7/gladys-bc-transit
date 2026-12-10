@@ -139,3 +139,7 @@
   999 also means outage, live next-retry delay, bilingual error for a cut
   body, the 5-minute
   future-header tolerance pinned by +4 / +6 min tests.
+
+## Next patch
+
+Next patch (review r3 minors): refresh healthy networks before the Transitous fallback queue; pin REFRESH_CONCURRENCY with a test; test an empty fallback timetable.
