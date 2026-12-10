@@ -1,0 +1,2214 @@
+{
+ "generated": "2026-12-10",
+ "source": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=<operator id>",
+ "terms": "https://www.bctransit.com/open-data/terms-of-use/",
+ "routes": {
+  "1-100M": "1",
+  "1-ASH": "1",
+  "1-CAM": "1",
+  "1-CFV": "1",
+  "1-CLR": "1",
+  "1-COM": "1",
+  "1-DAW": "1",
+  "1-EKT": "1",
+  "1-FSJ": "1",
+  "1-KAM": "1",
+  "1-KEL": "1",
+  "1-MER": "1",
+  "1-MTW": "1",
+  "1-NAN": "1",
+  "1-POW": "1",
+  "1-PRG": "1",
+  "1-PTA": "1",
+  "1-QUE": "1",
+  "1-REVY": "1",
+  "1-SOS": "1",
+  "1-SQU": "1",
+  "1-SSI": "1",
+  "1-SUN": "1",
+  "1-VER": "1",
+  "1-VIC": "1",
+  "1-WCT": "1",
+  "1-WIL": "1",
+  "1-WKT": "1",
+  "1A-TSK": "1A",
+  "1B-TSK": "1B",
+  "1R-QUE": "1R",
+  "2-100M": "2",
+  "2-CAM": "2",
+  "2-CFV": "2",
+  "2-CLR": "2",
+  "2-COM": "2",
+  "2-COW": "2",
+  "2-DAW": "2",
+  "2-EKT": "2",
+  "2-FSJ": "2",
+  "2-KAM": "2",
+  "2-KEL": "2",
+  "2-MER": "2",
+  "2-MTW": "2",
+  "2-POW": "2",
+  "2-PTA": "2",
+  "2-QUE": "2",
+  "2-SOS": "2",
+  "2-SQU": "2",
+  "2-SSI": "2",
+  "2-SUN": "2",
+  "2-TSK": "2",
+  "2-VER": "2",
+  "2-VIC": "2",
+  "2-WIL": "2",
+  "2-WKT": "2",
+  "2A-QUE": "2A",
+  "2B-QUE": "2B",
+  "2R-WKT": "2R",
+  "3-CAM": "3",
+  "3-CFV": "3",
+  "3-CLR": "3",
+  "3-COM": "3",
+  "3-COW": "3",
+  "3-EKT": "3",
+  "3-FSJ": "3",
+  "3-KAM": "3",
+  "3-KEL": "3",
+  "3-MER": "3",
+  "3-POW": "3",
+  "3-PTA": "3",
+  "3-QUE": "3",
+  "3-REVY": "3",
+  "3-SOS": "3",
+  "3-SQU": "3",
+  "3-SSI": "3",
+  "3-SUN": "3",
+  "3-TSK": "3",
+  "3-VER": "3",
+  "3-VIC": "3",
+  "3-WIL": "3",
+  "3-WKT": "3",
+  "4-CAM": "4",
+  "4-CFV": "4",
+  "4-COM": "4",
+  "4-COW": "4",
+  "4-EKT": "4",
+  "4-FSJ": "4",
+  "4-KAM": "4",
+  "4-KEL": "4",
+  "4-MER": "4",
+  "4-MTW": "4",
+  "4-PTA": "4",
+  "4-SOS": "4",
+  "4-SQU": "4",
+  "4-SSI": "4",
+  "4-SUN": "4",
+  "4-TSK": "4",
+  "4-VER": "4",
+  "4-VIC": "4",
+  "4-WHI": "4",
+  "4-WIL": "4",
+  "4-WKT": "4",
+  "5-CFV": "5",
+  "5-COM": "5",
+  "5-COW": "5",
+  "5-EKT": "5",
+  "5-FSJ": "5",
+  "5-KAM": "5",
+  "5-KEL": "5",
+  "5-MTW": "5",
+  "5-NAN": "5",
+  "5-PRG": "5",
+  "5-REVY": "5",
+  "5-SOS": "5",
+  "5-SSI": "5",
+  "5-VER": "5",
+  "5-VIC": "5",
+  "5-WHI": "5",
+  "6-CAM": "6",
+  "6-CFV": "6",
+  "6-COM": "6",
+  "6-COW": "6",
+  "6-KAM": "6",
+  "6-KEL": "6",
+  "6-NAN": "6",
+  "6-SSI": "6",
+  "6-VER": "6",
+  "6-VIC": "6",
+  "6-WHI": "6",
+  "6A-VIC": "6A",
+  "6B-VIC": "6B",
+  "7-CAM": "7",
+  "7-CFV": "7",
+  "7-COM": "7",
+  "7-COW": "7",
+  "7-EKT": "7",
+  "7-KAM": "7",
+  "7-NAN": "7",
+  "7-SSI": "7",
+  "7-VER": "7",
+  "7-VIC": "7",
+  "7-WHI": "7",
+  "7A-CFV": "7A",
+  "7N-VIC": "7N",
+  "8-CAM": "8",
+  "8-COM": "8",
+  "8-COW": "8",
+  "8-KEL": "8",
+  "8-NAN": "8",
+  "8-VER": "8",
+  "8-VIC": "8",
+  "9-CFV": "9",
+  "9-COW": "9",
+  "9-KAM": "9",
+  "9-KEL": "9",
+  "9-NAN": "9",
+  "9-POW": "9",
+  "9-SQU": "9",
+  "9-VER": "9",
+  "9-VIC": "9",
+  "10-CLR": "10",
+  "10-COM": "10",
+  "10-KAM": "10",
+  "10-KEL": "10",
+  "10-PRG": "10",
+  "10-SOS": "10",
+  "10-VIC": "10",
+  "10-WHI": "10",
+  "10-WKT": "10",
+  "10X-WKT": "10X",
+  "11-COM": "11",
+  "11-KEL": "11",
+  "11-MTW": "11",
+  "11-PRG": "11",
+  "11-SOS": "11",
+  "11-TSK": "11",
+  "11-VIC": "11",
+  "12-CFV": "12",
+  "12-COM": "12",
+  "12-KEL": "12",
+  "12-MTW": "12",
+  "12-POW": "12",
+  "12-PRG": "12",
+  "12-TSK": "12",
+  "12-VIC": "12",
+  "13-COM": "13",
+  "13-KAM": "13",
+  "13-KEL": "13",
+  "13-POW": "13",
+  "13-TSK": "13",
+  "14-COM": "14",
+  "14-EKT": "14",
+  "14-KAM": "14",
+  "14-KEL": "14",
+  "14-POW": "14",
+  "14-TSK": "14",
+  "14-VIC": "14",
+  "14-WKT": "14",
+  "15-CAM": "15",
+  "15-CFV": "15",
+  "15-COM": "15",
+  "15-NAN": "15",
+  "15-PRG": "15",
+  "15-SOS": "15",
+  "15-VIC": "15",
+  "15-WKT": "15",
+  "15A-NAN": "15A",
+  "16-CFV": "16",
+  "16-KAM": "16",
+  "16-KEL": "16",
+  "16-PRG": "16",
+  "16-SOS": "16",
+  "17-CFV": "17",
+  "17-KAM": "17",
+  "17-VIC": "17",
+  "18-KAM": "18",
+  "18-KEL": "18",
+  "19-KEL": "19",
+  "19-PRG": "19",
+  "20-COM": "20",
+  "20-COW": "20",
+  "20-KEL": "20",
+  "20-NAN": "20",
+  "20-SOS": "20",
+  "20-WHI": "20",
+  "20-WKT": "20",
+  "20A-NAN": "20A",
+  "20X-WHI": "20X",
+  "21-CFV": "21",
+  "21-COW": "21",
+  "21-KEL": "21",
+  "21-SOS": "21",
+  "21-VER": "21",
+  "21-VIC": "21",
+  "21-WHI": "21",
+  "21A-CFV": "21A",
+  "21N-VIC": "21N",
+  "22-CFV": "22",
+  "22-EKT": "22",
+  "22-KEL": "22",
+  "22-SMI": "22",
+  "22-VER": "22",
+  "22-VIC": "22",
+  "22A-VIC": "22A",
+  "23-EKT": "23",
+  "23-KEL": "23",
+  "23-SMI": "23",
+  "23-VER": "23",
+  "24-CFV": "24",
+  "24-KEL": "24",
+  "24-VER": "24",
+  "24-VIC": "24",
+  "25-KEL": "25",
+  "25-NAN": "25",
+  "25-VER": "25",
+  "25-VIC": "25",
+  "25-WHI": "25",
+  "26-CFV": "26",
+  "26-KEL": "26",
+  "26-VIC": "26",
+  "26A-VIC": "26A",
+  "27-VIC": "27",
+  "27X-VIC": "27X",
+  "28-KEL": "28",
+  "28-VIC": "28",
+  "28X-VIC": "28X",
+  "29-KEL": "29",
+  "30-NAN": "30",
+  "30-QUE": "30",
+  "30-SOS": "30",
+  "30-VIC": "30",
+  "30-WHI": "30",
+  "31-CFV": "31",
+  "31-COW": "31",
+  "31-EKT": "31",
+  "31-NAN": "31",
+  "31-QUE": "31",
+  "31-TSK": "31",
+  "31-VIC": "31",
+  "31-WHI": "31",
+  "31-WKT": "31",
+  "31A-CFV": "31A",
+  "31X-CFV": "31X",
+  "32-CFV": "32",
+  "32-EKT": "32",
+  "32-KEL": "32",
+  "32-TSK": "32",
+  "32-VIC": "32",
+  "32-WHI": "32",
+  "32-WKT": "32",
+  "33-CFV": "33",
+  "33-EKT": "33",
+  "33-WHI": "33",
+  "33-WKT": "33",
+  "34-CFV": "34",
+  "34-COW": "34",
+  "34-WKT": "34",
+  "35-CFV": "35",
+  "35-VIC": "35",
+  "36-COW": "36",
+  "36-WKT": "36",
+  "38-VIC": "38",
+  "38-WKT": "38",
+  "39-CFV": "39",
+  "39-VIC": "39",
+  "40-NAN": "40",
+  "40-SOS": "40",
+  "40-VIC": "40",
+  "41-EKT": "41",
+  "41-SOS": "41",
+  "41-TSK": "41",
+  "41-VER": "41",
+  "41-WKT": "41",
+  "42-TSK": "42",
+  "42-VER": "42",
+  "42-WKT": "42",
+  "43-TSK": "43",
+  "43-VER": "43",
+  "43-VIC": "43",
+  "43-WKT": "43",
+  "43X-WKT": "43X",
+  "44-TSK": "44",
+  "44-WKT": "44",
+  "45-TSK": "45",
+  "45-WKT": "45",
+  "46-PRG": "46",
+  "46-TSK": "46",
+  "46-VIC": "46",
+  "46-WKT": "46",
+  "47-PRG": "47",
+  "47-VIC": "47",
+  "48-VIC": "48",
+  "48-WKT": "48",
+  "49-VIC": "49",
+  "50-SOS": "50",
+  "51-CFV": "51",
+  "51-EKT": "51",
+  "51-PRR": "51",
+  "51-WKT": "51",
+  "51X-VIC": "51X",
+  "52-CFV": "52",
+  "52-EKT": "52",
+  "52-PRR": "52",
+  "52-VIC": "52",
+  "52-WKT": "52",
+  "53-CFV": "53",
+  "53-PRR": "53",
+  "53-VIC": "53",
+  "53-WKT": "53",
+  "54-CFV": "54",
+  "54-EKT": "54",
+  "54-PRR": "54",
+  "54-VIC": "54",
+  "55-CFV": "55",
+  "55-PRG": "55",
+  "55-PRR": "55",
+  "55-VIC": "55",
+  "57-CFV": "57",
+  "57-PRR": "57",
+  "57-VIC": "57",
+  "57-WKT": "57",
+  "58-CFV": "58",
+  "58-VIC": "58",
+  "58-WKT": "58",
+  "59-CFV": "59",
+  "59-VIC": "59",
+  "60-PRR": "60",
+  "60-VER": "60",
+  "60-VIC": "60",
+  "61-VER": "61",
+  "61-VIC": "61",
+  "63-VIC": "63",
+  "64-VIC": "64",
+  "65-VIC": "65",
+  "66-CFV": "66",
+  "66-COW": "66",
+  "70-KAM": "70",
+  "70-NAN": "70",
+  "70-SOS": "70",
+  "70-VIC": "70",
+  "70X-VIC": "70X",
+  "71-CFV": "71",
+  "71-KAM": "71",
+  "71-VIC": "71",
+  "72-CFV": "72",
+  "72-KAM": "72",
+  "72-NAN": "72",
+  "72-VIC": "72",
+  "72-WKT": "72",
+  "72A-VIC": "72A",
+  "73-KAM": "73",
+  "74-KAM": "74",
+  "74-WKT": "74",
+  "75-KAM": "75",
+  "75-VIC": "75",
+  "76-KAM": "76",
+  "76-VIC": "76",
+  "76-WKT": "76",
+  "77-KAM": "77",
+  "78-KAM": "78",
+  "78-NAN": "78",
+  "79-KAM": "79",
+  "80-KAM": "80",
+  "81-KAM": "81",
+  "81-VIC": "81",
+  "83-VIC": "83",
+  "84-KEL": "84",
+  "85-VIC": "85",
+  "87-VIC": "87",
+  "88-KEL": "88",
+  "88-NAN": "88",
+  "88-PRG": "88",
+  "88-VIC": "88",
+  "88A-VIC": "88A",
+  "89-PRG": "89",
+  "90-SUN": "90",
+  "90-VER": "90",
+  "91-PRG": "91",
+  "92-NAN": "92",
+  "95-VIC": "95",
+  "96-PRG": "96",
+  "97-KEL": "97",
+  "97-NAN": "97",
+  "97-PRG": "97",
+  "98-KEL": "98",
+  "98-NAN": "98",
+  "98-WKT": "98",
+  "99-COM": "99",
+  "99-COW": "99",
+  "99-NAN": "99",
+  "99-PRR": "99",
+  "99-TSK": "99",
+  "99-WHI": "99",
+  "99-WKT": "99",
+  "100-WHI": "100",
+  "161-PRG": "161",
+  "162-PRG": "162",
+  "163-TSK": "163",
+  "164-TSK": "164",
+  "PL-SOS": "PL"
+ },
+ "headsigns": {
+  "1-VIC": [
+   "South Oak Bay via Richardson",
+   "Downtown via Richardson"
+  ],
+  "2-VIC": [
+   "South Oak Bay",
+   "James Bay - Fisherman's Wharf"
+  ],
+  "3-VIC": [
+   "James Bay via Quimper Loop",
+   "Royal Jubilee via Quimper Loop"
+  ],
+  "4-VIC": [
+   "UVic via Hillside",
+   "Downtown via Hillside"
+  ],
+  "5-VIC": [
+   "Willows",
+   "James Bay - Fisherman's Wharf"
+  ],
+  "6-VIC": [
+   "Royal Oak Exch via Royal Oak Ctr",
+   "Downtown via Royal Oak Ctr"
+  ],
+  "6A-VIC": [
+   "Royal Oak Exch via Emily Carr",
+   "Downtown via Emily Carr"
+  ],
+  "6B-VIC": [
+   "Royal Oak Exch via Chatterton",
+   "Downtown via Chatterton"
+  ],
+  "7-VIC": [
+   "Downtown - to 21 Interurban",
+   "UVic via Fairfield"
+  ],
+  "7N-VIC": [
+   "Downtown - to 21 Interurban",
+   "UVic via Cook St Village"
+  ],
+  "8-VIC": [
+   "Oak Bay via Finlayson",
+   "Interurban via Finlayson"
+  ],
+  "9-VIC": [
+   "UVic via Gorge/Hillside",
+   "to Jutland only via Hillside/Gorge"
+  ],
+  "10-VIC": [
+   "Royal Jubilee via Vic West",
+   "James Bay via Vic West"
+  ],
+  "11-VIC": [
+   "UVic via Uplands",
+   "Tillicum Ctr via Gorge"
+  ],
+  "12-VIC": [
+   "UVic via Kenmore",
+   "University Hgts via Kenmore"
+  ],
+  "14-VIC": [
+   "UVic via Richmond",
+   "Vic General via Craigflower"
+  ],
+  "15-VIC": [
+   "UVic - Fort/Foul Bay Express",
+   "Esquimalt - Fort/Yates Express"
+  ],
+  "17-VIC": [
+   "UVic via Cedar Hill School",
+   "Downtown via Quadra"
+  ],
+  "21-VIC": [
+   "Interurban to Camosun only",
+   "Downtown - to 7 UVic"
+  ],
+  "21N-VIC": [
+   "Night Rte to Camosun via Strawberry Vale",
+   ""
+  ],
+  "22-VIC": [
+   "Vic General via Hastings",
+   "Hillside Ctr via Hastings"
+  ],
+  "22A-VIC": [
+   "Vic General via Strawberry Vale",
+   "Hillside Ctr via Strawberry Vale"
+  ],
+  "24-VIC": [
+   "Cedar Hill via Cook North",
+   "Tillicum Ctr via Colville"
+  ],
+  "25-VIC": [
+   "Maplewood via Cook North",
+   "Tillicum Ctr via Munro"
+  ],
+  "26-VIC": [
+   "UVic via Tillicum/McKenzie",
+   "Dockyard via McKenzie/Tillicum"
+  ],
+  "26A-VIC": [
+   "",
+   "to Uptown only - Blanshard St"
+  ],
+  "27-VIC": [
+   "Gordon Head via Shelbourne",
+   "Downtown via Shelbourne"
+  ],
+  "27X-VIC": [
+   "Downtown Express",
+   "Downtown Express"
+  ],
+  "28-VIC": [
+   "Majestic via Shelbourne",
+   "Downtown via Shelbourne"
+  ],
+  "28X-VIC": [
+   "Majestic Express",
+   ""
+  ],
+  "30-VIC": [
+   "Royal Oak Exch via Carey",
+   "Downtown via Carey"
+  ],
+  "31-VIC": [
+   "Royal Oak Exch via Glanford",
+   "Downtown via Glanford"
+  ],
+  "32-VIC": [
+   "Cordova Bay",
+   "Royal Oak Exch"
+  ],
+  "35-VIC": [
+   "Ridge",
+   ""
+  ],
+  "38-VIC": [
+   "Royal Oak Exch via Interurban",
+   "Westhills Exch via Royal Roads"
+  ],
+  "39-VIC": [
+   "UVic via Royal Oak",
+   "Interurban via Royal Oak"
+  ],
+  "40-VIC": [
+   "UVic via Admirals/McKenzie",
+   "Dockyard via McKenzie/Admirals"
+  ],
+  "43-VIC": [
+   "Belmont Park - Royal Roads",
+   ""
+  ],
+  "46-VIC": [
+   "Dockyard",
+   "Westhills Exch"
+  ],
+  "47-VIC": [
+   "Downtown via Thetis Heights",
+   "Goldstream Meadows via Thetis Heights"
+  ],
+  "48-VIC": [
+   "Downtown via Colwood",
+   "Happy Valley via Colwood"
+  ],
+  "49-VIC": [
+   "Skirt Mountain via Florence Lake",
+   "Langford Exch via Florence Lake"
+  ],
+  "51X-VIC": [
+   "UVic - McKenzie Express",
+   "Westhills Exch - McKenzie Express"
+  ],
+  "52-VIC": [
+   "Colwood Exch via Royal Bay",
+   "Bear Mountain via Millstream"
+  ],
+  "53-VIC": [
+   "Vic General via Atkins",
+   "Langford Exch via Atkins"
+  ],
+  "54-VIC": [
+   "Langford Exch via Royal Bay",
+   "William Head via Metchosin"
+  ],
+  "55-VIC": [
+   "Langford Exch via Happy Valley",
+   "William Head via Happy Valley"
+  ],
+  "57-VIC": [
+   "Thetis Heights via McCallum",
+   "Langford Exch via McCallum"
+  ],
+  "58-VIC": [
+   "Langford Exch via Westhills",
+   "Goldstream Meadows via Westhills"
+  ],
+  "59-VIC": [
+   "Langford Exch via Triangle Mtn",
+   "Royal Bay Exch via Triangle Mtn"
+  ],
+  "60-VIC": [
+   "Langford Exch via Lagoon",
+   "Royal Bay Exch via Lagoon"
+  ],
+  "61-VIC": [
+   "Langford Exch",
+   "Sooke - Grant & W Coast"
+  ],
+  "63-VIC": [
+   "",
+   "Otter Point"
+  ],
+  "64-VIC": [
+   "East Sooke",
+   "Sooke via East Sooke"
+  ],
+  "65-VIC": [
+   "Downtown via Westhills",
+   "Sooke - Church & Helgesen via Westhills"
+  ],
+  "70-VIC": [
+   "Swartz Bay Ferry via Hwy 17",
+   "Downtown via Hwy 17"
+  ],
+  "70X-VIC": [
+   "",
+   "Express to Victoria"
+  ],
+  "71-VIC": [
+   "Swartz Bay Ferry via West Sidney",
+   "Downtown via West Sidney"
+  ],
+  "72-VIC": [
+   "Swartz Bay Ferry via Saanichton",
+   "Downtown via Saanichton"
+  ],
+  "72A-VIC": [
+   "Swartz Bay Ferry via Airport",
+   "Downtown via Airport"
+  ],
+  "75-VIC": [
+   "Saanichton Exch to Route 81",
+   "Downtown - Keating Industrial"
+  ],
+  "76-VIC": [
+   "Swartz Bay Ferry Express",
+   "UVic Express"
+  ],
+  "81-VIC": [
+   "Swartz Bay Ferry via Lochside",
+   "Saanichton Exch - to 75 Brentwood"
+  ],
+  "83-VIC": [
+   "Sidney via West Saanich",
+   "Royal Oak Exch via West Saanich"
+  ],
+  "85-VIC": [
+   "North Saanich",
+   ""
+  ],
+  "87-VIC": [
+   "Sidney via Dean Park and Airport",
+   "Tsawout via Airport and Dean Park"
+  ],
+  "88-VIC": [
+   "Sidney - via Industrial",
+   "Airport - via Industrial"
+  ],
+  "88A-VIC": [
+   "Sidney - bypass Industrial",
+   "Airport - bypass Industrial"
+  ],
+  "95-VIC": [
+   "Blink - to Downtown",
+   "Blink - to Langford"
+  ],
+  "1-KEL": [
+   "Downtown",
+   "Lakeshore - Mission Rec Exch"
+  ],
+  "2-KEL": [
+   "North End Shuttle",
+   ""
+  ],
+  "3-KEL": [
+   "Dilworth Mtn",
+   ""
+  ],
+  "4-KEL": [
+   "To Orchard Park",
+   "Pandosy Express"
+  ],
+  "5-KEL": [
+   "Downtown",
+   "Gordon - Mission Rec Exch"
+  ],
+  "6-KEL": [
+   "Downtown",
+   "UBCO"
+  ],
+  "8-KEL": [
+   "University - To UBCO",
+   "College"
+  ],
+  "9-KEL": [
+   "Shopper Shuttle - To Orchard Park",
+   "Shopper Shuttle - To Downtown"
+  ],
+  "10-KEL": [
+   "To Rutland Exch",
+   "Downtown"
+  ],
+  "11-KEL": [
+   "Rutland",
+   "Downtown"
+  ],
+  "12-KEL": [
+   "McCulloch",
+   "McCulloch - To Orchard Park"
+  ],
+  "13-KEL": [
+   "Quail Ridge",
+   "UBCO"
+  ],
+  "14-KEL": [
+   "Rutland Exch - Via North Rutland",
+   "Black Mountain"
+  ],
+  "16-KEL": [
+   "",
+   "Kettle Valley"
+  ],
+  "18-KEL": [
+   "Glenmore",
+   "Downtown"
+  ],
+  "19-KEL": [
+   "Glenmore",
+   "Orchard Park"
+  ],
+  "20-KEL": [
+   "Lakeview - Boucherie Mtn",
+   "Lakeview - To Westbank"
+  ],
+  "21-KEL": [
+   "",
+   "Glenrosa"
+  ],
+  "22-KEL": [
+   "Peachland - To Westbank",
+   "Peachland"
+  ],
+  "23-KEL": [
+   "Lake Country Via Airport",
+   "UBCO Via Airport"
+  ],
+  "24-KEL": [
+   "Shannon Ridge - Boucherie Mtn",
+   "Shannon Ridge- To Westbank"
+  ],
+  "25-KEL": [
+   "East Boundary - Boucherie Mtn",
+   "East Boundary - To Westbank"
+  ],
+  "26-KEL": [
+   "Old Okanagan - Boucherie Mtn",
+   "Old Okanagan - To Westbank"
+  ],
+  "28-KEL": [
+   "Shannon Lake - Boucherie Mtn",
+   "Shannon Lake - Westbank"
+  ],
+  "29-KEL": [
+   "Bear Creek",
+   ""
+  ],
+  "32-KEL": [
+   "The Lakes",
+   ""
+  ],
+  "84-KEL": [
+   "UBCO",
+   "Academy Way"
+  ],
+  "88-KEL": [
+   "",
+   "Special"
+  ],
+  "97-KEL": [
+   "UBCO",
+   "Westbank"
+  ],
+  "98-KEL": [
+   "UBCO Via Rutland",
+   "Downtown Via Rutland"
+  ],
+  "1-NAN": [
+   "Nanaimo Rapid Line - to Downtown",
+   "Nanaimo Rapid Line - to Woodgrove"
+  ],
+  "5-NAN": [
+   "",
+   "Fairview - to Downtown"
+  ],
+  "6-NAN": [
+   "Harewood - to Downtown",
+   "Harewood - to VIU"
+  ],
+  "7-NAN": [
+   "",
+   "Downtown"
+  ],
+  "8-NAN": [
+   "",
+   "VIU"
+  ],
+  "9-NAN": [
+   "Woodgrove via NW Bay Rd",
+   "Qualicum Beach via Sunrise Dr"
+  ],
+  "15-NAN": [
+   "VIU - via Parkway",
+   "Woodgrove - via Parkway"
+  ],
+  "15A-NAN": [
+   "VIU - via Jingle Pot",
+   "Woodgrove - via Jingle Pot"
+  ],
+  "20-NAN": [
+   "Hammond Bay - to Downtown",
+   "Hammond Bay - to Woodgrove"
+  ],
+  "20A-NAN": [
+   "Dover - to Downtown",
+   "Dover - to Woodgrove"
+  ],
+  "25-NAN": [
+   "Ferry Shuttle - to Hullo Ferry",
+   "Ferry Shuttle - to Woodgrove"
+  ],
+  "30-NAN": [
+   "NRGH - to Downtown",
+   "NRGH - to Woodgrove"
+  ],
+  "31-NAN": [
+   "",
+   "Woodgrove"
+  ],
+  "40-NAN": [
+   "VIU Express - to Downtown",
+   "VIU Express - to Woodgrove"
+  ],
+  "70-NAN": [
+   "NCX - to Nanaimo",
+   "NCX - to Duncan"
+  ],
+  "72-NAN": [
+   "Downtown",
+   "Country Club"
+  ],
+  "78-NAN": [
+   "",
+   "Downtown"
+  ],
+  "88-NAN": [
+   "Parksville",
+   ""
+  ],
+  "92-NAN": [
+   "Hammond Bay - to Country Club",
+   ""
+  ],
+  "97-NAN": [
+   "",
+   "Eaglecrest"
+  ],
+  "98-NAN": [
+   "",
+   "Qualicum Beach"
+  ],
+  "99-NAN": [
+   "Qualicum Beach",
+   "Deep Bay"
+  ],
+  "1-KAM": [
+   "Downtown Via Tranquille",
+   "Brocklehurst Via Tranquille"
+  ],
+  "2-KAM": [
+   "Downtown Via Parkcrest",
+   "Brocklehurst Via Parkcrest"
+  ],
+  "3-KAM": [
+   "Westsyde To Downtown",
+   "Westsyde To Harrington"
+  ],
+  "4-KAM": [
+   "TRU Via Notre Dame",
+   "Pacific Way Via Notre Dame"
+  ],
+  "5-KAM": [
+   "TRU Via Hillside",
+   "Pineview Via Hillside"
+  ],
+  "6-KAM": [
+   "",
+   "Downtown Loop"
+  ],
+  "7-KAM": [
+   "Downtown Via Bestwick",
+   "Aberdeen Via Bestwick"
+  ],
+  "9-KAM": [
+   "Downtown Via TRU",
+   "Gleneagles Via TRU"
+  ],
+  "10-KAM": [
+   "North Shore Exchange Express",
+   "T R U Express"
+  ],
+  "13-KAM": [
+   "Yellowhead To North Shore Exch",
+   "Yellowhead To Heffley Creek"
+  ],
+  "14-KAM": [
+   "Batchelor Hgts To North Shore Exch",
+   "Batchelor Hgts To Saddleback"
+  ],
+  "16-KAM": [
+   "Downtown",
+   "Juniper Ridge"
+  ],
+  "17-KAM": [
+   "Downtown Via Dallas",
+   "Wildlife Park Via Dallas"
+  ],
+  "18-KAM": [
+   "Mt. Paul",
+   "Downtown"
+  ],
+  "70-KAM": [
+   "",
+   "Pacific Way"
+  ],
+  "71-KAM": [
+   "Sahali Express",
+   ""
+  ],
+  "72-KAM": [
+   "South Kamloops",
+   ""
+  ],
+  "73-KAM": [
+   "South Kamloops",
+   "Aberdeen"
+  ],
+  "74-KAM": [
+   "",
+   "Pacific Way"
+  ],
+  "75-KAM": [
+   "Sahali Secondary",
+   ""
+  ],
+  "76-KAM": [
+   "",
+   "Lansdowne"
+  ],
+  "77-KAM": [
+   "",
+   "Aberdeen"
+  ],
+  "78-KAM": [
+   "",
+   "SKS Express"
+  ],
+  "79-KAM": [
+   "Sahali",
+   "Sahali"
+  ],
+  "80-KAM": [
+   "",
+   "Batchelor Heights"
+  ],
+  "81-KAM": [
+   "Westsyde",
+   "Batchelor Heights"
+  ],
+  "1-CFV": [
+   "UFV",
+   "Highstreet via Maclure"
+  ],
+  "2-CFV": [
+   "McMillan",
+   "Highstreet via Blueridge"
+  ],
+  "3-CFV": [
+   "Huntingdon",
+   "Clearbrook"
+  ],
+  "4-CFV": [
+   "",
+   "Montrose Exch"
+  ],
+  "5-CFV": [
+   "Bourquin Exch via Hospital",
+   "Clearbrook via Hospital"
+  ],
+  "6-CFV": [
+   "",
+   "Bourquin Exch"
+  ],
+  "7-CFV": [
+   "Montrose Exch",
+   ""
+  ],
+  "7A-CFV": [
+   "Montrose Exch via McMillan",
+   ""
+  ],
+  "9-CFV": [
+   "Montrose Exch",
+   ""
+  ],
+  "12-CFV": [
+   "Bourquin Exch",
+   "UFV Abbotsford"
+  ],
+  "15-CFV": [
+   "",
+   "Montrose Exch"
+  ],
+  "16-CFV": [
+   "Montrose Exch",
+   ""
+  ],
+  "17-CFV": [
+   "",
+   "Bourquin Exch"
+  ],
+  "21-CFV": [
+   "Bourquin Exch",
+   "Aldergrove"
+  ],
+  "21A-CFV": [
+   "Bourquin Exch via YXX",
+   "Aldergrove via YXX"
+  ],
+  "22-CFV": [
+   "",
+   "East Townline School Special"
+  ],
+  "24-CFV": [
+   "Centre Loop School Special",
+   "Centre Loop School Special"
+  ],
+  "26-CFV": [
+   "Bourquin Exch School Special",
+   "Bourquin Exch School Special"
+  ],
+  "31-CFV": [
+   "Mission City Stn",
+   "Bourquin Exch"
+  ],
+  "31A-CFV": [
+   "Mission City Stn via Matsqui Village",
+   "Bourquin Exch via Matsqui Village"
+  ],
+  "31X-CFV": [
+   "Mission City Stn Express",
+   ""
+  ],
+  "32-CFV": [
+   "",
+   "Mission City Stn"
+  ],
+  "33-CFV": [
+   "",
+   "Mission City Stn"
+  ],
+  "34-CFV": [
+   "",
+   "Mission City Stn"
+  ],
+  "35-CFV": [
+   "",
+   "Mission City Stn"
+  ],
+  "39-CFV": [
+   "Shopper Shuttle",
+   ""
+  ],
+  "51-CFV": [
+   "Vedder - to Downtown",
+   "Vedder - to UFV Chilliwack"
+  ],
+  "52-CFV": [
+   "Evans - to Downtown",
+   "Evans - to Cottonwood Mall"
+  ],
+  "53-CFV": [
+   "",
+   "Fairfield - to Downtown"
+  ],
+  "54-CFV": [
+   "",
+   "Promontory - to Cottonwood Mall"
+  ],
+  "55-CFV": [
+   "",
+   "Yarrow-Greendale - to UFV Chilliwack"
+  ],
+  "57-CFV": [
+   "Broadway - to Downtown",
+   "Broadway - to Cottonwood Mall"
+  ],
+  "58-CFV": [
+   "",
+   "Tyson - to Cottonwood Mall"
+  ],
+  "59-CFV": [
+   "Industrial - to Downtown",
+   "Industrial - to Cottonwood Mall"
+  ],
+  "66-CFV": [
+   "Fraser Valley Exp - to Chilliwack",
+   "Fraser Valley Exp - to Lougheed Stn"
+  ],
+  "71-CFV": [
+   "Harrison Hot Springs",
+   "Chilliwack"
+  ],
+  "72-CFV": [
+   "Hope",
+   "Agassiz"
+  ],
+  "1-PRG": [
+   "Heritage",
+   ""
+  ],
+  "5-PRG": [
+   "Victoria To Downtown",
+   "Victoria - To Pine Centre"
+  ],
+  "10-PRG": [
+   "Downtown",
+   "Spruceland"
+  ],
+  "11-PRG": [
+   "",
+   "Heritage"
+  ],
+  "12-PRG": [
+   "Westgate",
+   ""
+  ],
+  "15-PRG": [
+   "Downtown",
+   "UNBC"
+  ],
+  "16-PRG": [
+   "",
+   "College Heights"
+  ],
+  "19-PRG": [
+   "UNBC",
+   ""
+  ],
+  "46-PRG": [
+   "Queensway - To Downtown",
+   "Queensway - To Pine Centre"
+  ],
+  "47-PRG": [
+   "Queensway To Downtown",
+   "Queensway - To Pine Centre"
+  ],
+  "55-PRG": [
+   "Victoria - To Downtown",
+   "Victoria - To Pine Centre"
+  ],
+  "88-PRG": [
+   "",
+   "Westgate"
+  ],
+  "89-PRG": [
+   "Hart",
+   ""
+  ],
+  "91-PRG": [
+   "Hart",
+   "Spruceland"
+  ],
+  "96-PRG": [
+   "Shas Ti Kelly Rd via Foothills",
+   "Spruceland via Foothills"
+  ],
+  "97-PRG": [
+   "",
+   "Shas Ti Kelly Rd Via Hwy 97"
+  ],
+  "161-PRG": [
+   "Prince George",
+   "Burns Lake"
+  ],
+  "162-PRG": [
+   "Smithers",
+   ""
+  ],
+  "1-VER": [
+   "Coldstream- Downtown",
+   "Coldstream- Kal Beach"
+  ],
+  "2-VER": [
+   "",
+   "Pleasant Valley"
+  ],
+  "3-VER": [
+   "Downtown- Via Alexis Park",
+   "North End- Anderson Way- Via Alexis Park"
+  ],
+  "4-VER": [
+   "East Hill",
+   ""
+  ],
+  "5-VER": [
+   "",
+   "South Vernon"
+  ],
+  "6-VER": [
+   "Downtown- Via Hospital",
+   "College- To Hospital"
+  ],
+  "7-VER": [
+   "",
+   "Ok Landing"
+  ],
+  "8-VER": [
+   "",
+   "Bella Vista"
+  ],
+  "9-VER": [
+   "Downtown",
+   "North End"
+  ],
+  "21-VER": [
+   "West Loop",
+   ""
+  ],
+  "22-VER": [
+   "College / HIllcrest",
+   ""
+  ],
+  "23-VER": [
+   "Canoe",
+   ""
+  ],
+  "24-VER": [
+   "Pierre's Point",
+   ""
+  ],
+  "25-VER": [
+   "",
+   "Shopper's Shuttle"
+  ],
+  "41-VER": [
+   "Salmon Arm",
+   "Enderby"
+  ],
+  "42-VER": [
+   "Eagle Bay-Salmon Arm",
+   "Eagle Bay-Salmon Arm"
+  ],
+  "43-VER": [
+   "Sorrento-Salmon Arm",
+   "Sorrento-Salmon Arm"
+  ],
+  "60-VER": [
+   "Armstrong Only",
+   "Vernon"
+  ],
+  "61-VER": [
+   "Lumby- Via Lavington",
+   "Vernon"
+  ],
+  "90-VER": [
+   "UBCO - To Vernon",
+   "UBCO - To UBCO"
+  ],
+  "1-SOS": [
+   "Okanagan Lake - Downtown",
+   "Wiltse - Peachtree"
+  ],
+  "2-SOS": [
+   "Penticton Ave - Downtown",
+   "Westside - To Cherry Lane"
+  ],
+  "3-SOS": [
+   "Uplands - Downtown",
+   "Skaha Lake - Peachtree"
+  ],
+  "4-SOS": [
+   "Duncan East - Downtown",
+   "Westside - To Cherry Lane"
+  ],
+  "5-SOS": [
+   "Main North - Downtown",
+   "Main South - Peachtree"
+  ],
+  "10-SOS": [
+   "Naramata",
+   "Penticton - To Cherry Lane"
+  ],
+  "11-SOS": [
+   "Penticton - To Cherry Lane",
+   "West Bench"
+  ],
+  "15-SOS": [
+   "Night Route - Peachtree",
+   "Night Route - Downtown"
+  ],
+  "16-SOS": [
+   "Lake to Lake - Okanagan Lake",
+   "Lake to Lake - Skaha Lake"
+  ],
+  "20-SOS": [
+   "Penticton - Heritage Hills",
+   "Okanagan Falls - Heritage Hills"
+  ],
+  "21-SOS": [
+   "OK Falls Local",
+   ""
+  ],
+  "30-SOS": [
+   "Summerland",
+   "Penticton"
+  ],
+  "40-SOS": [
+   "Penticton",
+   "Osoyoos Via Oliver"
+  ],
+  "41-SOS": [
+   "Osoyoos Local",
+   ""
+  ],
+  "50-SOS": [
+   "Penticton",
+   "Princeton"
+  ],
+  "70-SOS": [
+   "Kelowna Via Summerland",
+   "Penticton - To Cherry Lane"
+  ],
+  "PL-SOS": [
+   "Special",
+   ""
+  ],
+  "1-COM": [
+   "Comox Mall - via N.I.C.",
+   "Anfield Centre - via Downtown"
+  ],
+  "2-COM": [
+   "Anfield Centre",
+   "Cumberland"
+  ],
+  "3-COM": [
+   "",
+   "Comox Local"
+  ],
+  "4-COM": [
+   "Comox Mall - via Comox Rd",
+   "Driftwood Mall - via Comox Rd"
+  ],
+  "5-COM": [
+   "Vanier",
+   "Anfield Centre - via McPhee"
+  ],
+  "6-COM": [
+   "",
+   "Uplands"
+  ],
+  "7-COM": [
+   "",
+   "Arden"
+  ],
+  "8-COM": [
+   "Downtown - via Willemar",
+   "Anfield Centre - via Willemar"
+  ],
+  "10-COM": [
+   "Downtown Courtenay",
+   "Fanny Bay - via Royston"
+  ],
+  "11-COM": [
+   "Airport",
+   "Downtown"
+  ],
+  "12-COM": [
+   "Oyster River - via Vanier",
+   "Downtown Courtenay - via N.I.C."
+  ],
+  "13-COM": [
+   "",
+   "Seal Bay - Merville"
+  ],
+  "14-COM": [
+   "Downtown",
+   "Union Bay"
+  ],
+  "15-COM": [
+   "Comox Mall - via Back Rd",
+   "Aquatic Ctr - via Back Rd"
+  ],
+  "20-COM": [
+   "",
+   "Cumberland - via Royston"
+  ],
+  "99-COM": [
+   "VMP Connector",
+   "VMP Connector"
+  ],
+  "2-COW": [
+   "Mt Prevost - To Cowichan Commons",
+   "Mt Prevost - To Village Green Mall"
+  ],
+  "3-COW": [
+   "Quamichan - To Village Green Mall",
+   "Quamichan - To Cowichan Commons"
+  ],
+  "4-COW": [
+   "Maple Bay",
+   "Maple Bay - To Duncan"
+  ],
+  "5-COW": [
+   "",
+   "Eagle Heights"
+  ],
+  "6-COW": [
+   "Crofton/Chemainus - To Chemainus",
+   "Crofton/Chemainus - To Duncan"
+  ],
+  "7-COW": [
+   "Cowichan Lake - Via Gibbins",
+   "Cowichan Lake - Via Gibbins"
+  ],
+  "8-COW": [
+   "Duncan - Via Shawnigan - Via Hwy 1",
+   "Mill Bay - Via Cow Bay - Via Telegraph"
+  ],
+  "9-COW": [
+   "Duncan - Via Telegraph - Via Cow Bay",
+   "Mill Bay - Via Hwy 1 - Via Shawnigan"
+  ],
+  "20-COW": [
+   "",
+   "Youbou Connector"
+  ],
+  "21-COW": [
+   "",
+   "Honeymoon Bay"
+  ],
+  "31-COW": [
+   "",
+   "Alderwood"
+  ],
+  "34-COW": [
+   "Ladysmith - Via Hwy 1",
+   "Chemainus - Via Westdowne"
+  ],
+  "36-COW": [
+   "Ladysmith - Via Express",
+   "Duncan - Via Express"
+  ],
+  "66-COW": [
+   "CVX - to Duncan",
+   "CVX - to Victoria"
+  ],
+  "99-COW": [
+   "SVX - to Shawnigan Lake",
+   "SVX - to Victoria"
+  ],
+  "1-CAM": [
+   "Campbellton - Via Dogwood",
+   "Willow Point - Via Dogwood"
+  ],
+  "2-CAM": [
+   "Campbellton - Via Alder",
+   "Willow Point - Via Alder"
+  ],
+  "3-CAM": [
+   "Community Ctr - Discovery Hrbr",
+   "Willow Point - Viw Hwy 19A"
+  ],
+  "4-CAM": [
+   "Campbellton",
+   ""
+  ],
+  "6-CAM": [
+   "Willow Point - Via Hwy 19A",
+   "Oyster River - Via Hwy 19A"
+  ],
+  "7-CAM": [
+   "Petersen - AM Loop",
+   "Petersen - PM Loop"
+  ],
+  "8-CAM": [
+   "Quinsam",
+   "NI College"
+  ],
+  "15-CAM": [
+   "NI College",
+   "Homalco"
+  ],
+  "1-WKT": [
+   "Downtown",
+   ""
+  ],
+  "2-WKT": [
+   "",
+   "Downtown"
+  ],
+  "2R-WKT": [
+   "",
+   "Downtown - Reverse Route"
+  ],
+  "3-WKT": [
+   "",
+   "Rosemont - to 1 Uphill"
+  ],
+  "4-WKT": [
+   "Downtown",
+   "Lakeside Dr West"
+  ],
+  "10-WKT": [
+   "Balfour",
+   "Nelson"
+  ],
+  "10X-WKT": [
+   "Balfour Express",
+   "Nelson Express"
+  ],
+  "14-WKT": [
+   "",
+   "Nelson"
+  ],
+  "15-WKT": [
+   "Perrier",
+   ""
+  ],
+  "20-WKT": [
+   "Nelson",
+   "Slocan Valley"
+  ],
+  "31-WKT": [
+   "",
+   "North Castlegar - to Community Complex"
+  ],
+  "32-WKT": [
+   "",
+   "Columbia - to Community Complex"
+  ],
+  "33-WKT": [
+   "Selkirk - to Community Complex",
+   "Selkirk - to Selkirk College"
+  ],
+  "34-WKT": [
+   "Kinnaird via Southridge",
+   ""
+  ],
+  "36-WKT": [
+   "",
+   "Ootischenia - to Community Complex"
+  ],
+  "38-WKT": [
+   "Playmor via Pass Creek",
+   ""
+  ],
+  "41-WKT": [
+   "",
+   "Binns"
+  ],
+  "42-WKT": [
+   "Columbia Hgts",
+   ""
+  ],
+  "43-WKT": [
+   "Glenmerry - to Fruitvale",
+   "Glenmerry - to Trail"
+  ],
+  "43X-WKT": [
+   "Fruitvale Exp - to Fruitvale",
+   "Fruitvale Exp - to Trail"
+  ],
+  "44-WKT": [
+   "",
+   "Sunningdale - to Trail via KBRH"
+  ],
+  "45-WKT": [
+   "Teck",
+   ""
+  ],
+  "46-WKT": [
+   "Rossland - to Trail",
+   "Rossland - to Rossland"
+  ],
+  "48-WKT": [
+   "Fruitvale",
+   "Red Mountain"
+  ],
+  "51-WKT": [
+   "Nakusp Hot Springs",
+   ""
+  ],
+  "52-WKT": [
+   "Nakusp - Via Silverton",
+   "Slocan - Via Silverton"
+  ],
+  "53-WKT": [
+   "Nakusp",
+   "Edgewood"
+  ],
+  "57-WKT": [
+   "Kaslo Local",
+   ""
+  ],
+  "58-WKT": [
+   "",
+   "Kaslo"
+  ],
+  "72-WKT": [
+   "Nelson - Via Ymir",
+   "Salmo - Via Ymir"
+  ],
+  "74-WKT": [
+   "Nakusp",
+   "Nelson"
+  ],
+  "76-WKT": [
+   "Kaslo",
+   "To Balfour Only"
+  ],
+  "98-WKT": [
+   "Columbia Connector - to Castlegar",
+   "Columbia Connector - to Trail"
+  ],
+  "99-WKT": [
+   "Nelson",
+   "Castlegar - Selkirk College"
+  ],
+  "1-EKT": [
+   "Tamarack - to Downtown via Kokanee",
+   "Tamarack - to Walmart - via 6th St"
+  ],
+  "2-EKT": [
+   "Highlands - Downtown",
+   ""
+  ],
+  "3-EKT": [
+   "",
+   "3rd Ave - Downtown - via Innes"
+  ],
+  "4-EKT": [
+   "Slaterville - Walmart",
+   "Slaterville - Downtown"
+  ],
+  "5-EKT": [
+   "College - Downtown - via Hospital",
+   ""
+  ],
+  "7-EKT": [
+   "7th / 11th Aves - Downtown - via Larch",
+   ""
+  ],
+  "14-EKT": [
+   "",
+   "14th Ave - Downtown - 10th & Victoria"
+  ],
+  "22-EKT": [
+   "KC Commuter - to Cranbrook",
+   "KC Commuter - to Cranbrook"
+  ],
+  "23-EKT": [
+   "Peak to Platzl - to Downtown Kimberley",
+   ""
+  ],
+  "31-EKT": [
+   "Invermere",
+   "Canal Flats"
+  ],
+  "32-EKT": [
+   "Edgewater",
+   "Invermere"
+  ],
+  "33-EKT": [
+   "",
+   "Invermere Local"
+  ],
+  "41-EKT": [
+   "Sparwood",
+   "Fernie"
+  ],
+  "4-WHI": [
+   "",
+   "Marketplace - Free Shuttle"
+  ],
+  "5-WHI": [
+   "Upper Vlg - Benchlands - Free Shuttle",
+   ""
+  ],
+  "6-WHI": [
+   "",
+   "Tapley's-Blueberry"
+  ],
+  "7-WHI": [
+   "Staff Housing",
+   ""
+  ],
+  "10-WHI": [
+   "Emerald Via Millar Creek - Valley Exp",
+   "Cheakamus - Valley Exp"
+  ],
+  "20-WHI": [
+   "To Village - Via Function Jct",
+   "Cheakamus"
+  ],
+  "20X-WHI": [
+   "Village Exp- Via Function Jct",
+   "Cheakamus Exp"
+  ],
+  "21-WHI": [
+   "To Village",
+   "Spring Creek"
+  ],
+  "25-WHI": [
+   "To Village",
+   "Whistler Creek"
+  ],
+  "30-WHI": [
+   "Alpine/Emerald - Via Nesters",
+   "To Village"
+  ],
+  "31-WHI": [
+   "Alpine - Via Nesters",
+   "To Village"
+  ],
+  "32-WHI": [
+   "Emerald - Via Spruve Grv",
+   "To Village"
+  ],
+  "33-WHI": [
+   "Alpine - Via Spruce Grv",
+   "To Village - Via Spruce Grv"
+  ],
+  "1-SQU": [
+   "Downtown",
+   "Brackendale"
+  ],
+  "2-SQU": [
+   "Downtown",
+   "Highlands - Via University"
+  ],
+  "3-SQU": [
+   "",
+   "Downtown"
+  ],
+  "4-SQU": [
+   "Downtown",
+   "Garibaldi"
+  ],
+  "9-SQU": [
+   "Downtown",
+   "University"
+  ],
+  "1-SUN": [
+   "Langdale Ferry - Gibsons Local",
+   "Sechelt - Gibsons Local"
+  ],
+  "2-SUN": [
+   "",
+   "West Sechelt via Nickerson"
+  ],
+  "3-SUN": [
+   "Sechelt Arena",
+   "Sechelt Arena"
+  ],
+  "4-SUN": [
+   "Halfmoon Bay - via Norwest Bay Rd",
+   ""
+  ],
+  "90-SUN": [
+   "Langdale Ferry Express - via Marine Dr",
+   "Sechelt Express - via Marine Dr"
+  ],
+  "1-POW": [
+   "Townsite",
+   "Grief Point"
+  ],
+  "2-POW": [
+   "",
+   "Wildwood Express"
+  ],
+  "3-POW": [
+   "Upper Westview",
+   ""
+  ],
+  "9-POW": [
+   "Town Centre Via Marine",
+   ""
+  ],
+  "12-POW": [
+   "Saltery Bay Via Stillwater",
+   "Powell River"
+  ],
+  "13-POW": [
+   "Powell River",
+   "Texada"
+  ],
+  "14-POW": [
+   "Lund",
+   "Powell River"
+  ],
+  "1-PTA": [
+   "",
+   "Southside"
+  ],
+  "2-PTA": [
+   "Pacific Rim",
+   ""
+  ],
+  "3-PTA": [
+   "River Road",
+   ""
+  ],
+  "4-PTA": [
+   "Crosstown",
+   "Crosstown"
+  ],
+  "1A-TSK": [
+   "Whitesail",
+   ""
+  ],
+  "1B-TSK": [
+   "",
+   "Whitesail"
+  ],
+  "2-TSK": [
+   "",
+   "Nechako"
+  ],
+  "3-TSK": [
+   "",
+   "Kildala"
+  ],
+  "4-TSK": [
+   "",
+   "Crosstown"
+  ],
+  "11-TSK": [
+   "Terrace",
+   "Kitimat"
+  ],
+  "12-TSK": [
+   "Kitamaat Village",
+   ""
+  ],
+  "13-TSK": [
+   "Kitsumkalum",
+   "Kitsumkalum"
+  ],
+  "14-TSK": [
+   "Gitaus via Queensway",
+   ""
+  ],
+  "31-TSK": [
+   "Gitsegukla",
+   "Kispiox"
+  ],
+  "32-TSK": [
+   "West connector - to Hazelton",
+   "West Connector - to Gitwangak"
+  ],
+  "41-TSK": [
+   "Halliwell to Downtown",
+   "Halliwell to College"
+  ],
+  "42-TSK": [
+   "City Shuttle",
+   ""
+  ],
+  "43-TSK": [
+   "Southside",
+   ""
+  ],
+  "44-TSK": [
+   "Northside",
+   ""
+  ],
+  "45-TSK": [
+   "Thornhill",
+   ""
+  ],
+  "46-TSK": [
+   "",
+   "College Express"
+  ],
+  "99-TSK": [
+   "School Special",
+   ""
+  ],
+  "163-TSK": [
+   "Kispiox",
+   "Smithers"
+  ],
+  "164-TSK": [
+   "Kispiox",
+   "Terrace"
+  ],
+  "51-PRR": [
+   "Seal Cove",
+   ""
+  ],
+  "52-PRR": [
+   "Summit",
+   ""
+  ],
+  "53-PRR": [
+   "Crestview",
+   ""
+  ],
+  "54-PRR": [
+   "",
+   "Westview"
+  ],
+  "55-PRR": [
+   "Fairview Bay",
+   ""
+  ],
+  "57-PRR": [
+   "Park",
+   ""
+  ],
+  "60-PRR": [
+   "Port Edward",
+   "Port Edward"
+  ],
+  "99-PRR": [
+   "School Special",
+   ""
+  ],
+  "1-FSJ": [
+   "",
+   "Northside"
+  ],
+  "2-FSJ": [
+   "",
+   "Southside"
+  ],
+  "3-FSJ": [
+   "",
+   "Central - Prospect Park"
+  ],
+  "4-FSJ": [
+   "Southeast",
+   ""
+  ],
+  "5-FSJ": [
+   "",
+   "Southwest"
+  ],
+  "1-DAW": [
+   "",
+   "Northside"
+  ],
+  "2-DAW": [
+   "Southside Via 15 Street",
+   ""
+  ],
+  "1-QUE": [
+   "",
+   "West Quesnel"
+  ],
+  "1R-QUE": [
+   "",
+   "West Quesnel - Reverse Route"
+  ],
+  "2-QUE": [
+   "Downtown",
+   "South Quesnel"
+  ],
+  "2A-QUE": [
+   "Downtown - via Carson Sub",
+   "South Quesnel - via Carson Sub"
+  ],
+  "2B-QUE": [
+   "Downtown - via South Hills",
+   "South Quesnel - via South Hills"
+  ],
+  "3-QUE": [
+   "North Fraser",
+   ""
+  ],
+  "30-QUE": [
+   "Wells",
+   "Quesnel"
+  ],
+  "31-QUE": [
+   "Nazko",
+   ""
+  ],
+  "1-WIL": [
+   "",
+   "Community Bus"
+  ],
+  "2-WIL": [
+   "Broadway - Tourist Discovery Centre",
+   ""
+  ],
+  "3-WIL": [
+   "South Lakeside",
+   ""
+  ],
+  "4-WIL": [
+   "Sugar Cane",
+   ""
+  ],
+  "1-REVY": [
+   "",
+   "Southside - Hospital"
+  ],
+  "3-REVY": [
+   "",
+   "Big Eddy"
+  ],
+  "5-REVY": [
+   "Revelstoke Mountain Resort",
+   "Hillcrest Hotel - via Columbia Park"
+  ],
+  "1-MER": [
+   "North End",
+   "City Centre"
+  ],
+  "2-MER": [
+   "Collettville",
+   ""
+  ],
+  "3-MER": [
+   "",
+   "Diamond Vale"
+  ],
+  "4-MER": [
+   "Lower Nicola",
+   ""
+  ],
+  "51-EKT": [
+   "",
+   "Town Shuttle"
+  ],
+  "52-EKT": [
+   "North Creston",
+   ""
+  ],
+  "54-EKT": [
+   "Wynndel",
+   "Wynndel"
+  ],
+  "1-MTW": [
+   "Port McNeill",
+   ""
+  ],
+  "2-MTW": [
+   "",
+   "Port Hardy"
+  ],
+  "4-MTW": [
+   "Fort Rupert - Airport",
+   "Port Hardy"
+  ],
+  "5-MTW": [
+   "Port Hardy",
+   "Quatsino Health Ctr - via Coal Harbour"
+  ],
+  "11-MTW": [
+   "",
+   "Port Hardy Local"
+  ],
+  "12-MTW": [
+   "Port McNeill Local",
+   ""
+  ],
+  "1-SSI": [
+   "Ganges Local - to Ganges",
+   ""
+  ],
+  "2-SSI": [
+   "Ganges",
+   "Fulford Harbour"
+  ],
+  "3-SSI": [
+   "Ganges",
+   "Vesuvius"
+  ],
+  "4-SSI": [
+   "Ganges",
+   "Long Harbour"
+  ],
+  "5-SSI": [
+   "Ganges",
+   "Fernwood"
+  ],
+  "6-SSI": [
+   "SSI Connector - to Ganges",
+   "SSI Connector - to Ganges"
+  ],
+  "7-SSI": [
+   "",
+   "Ganges"
+  ],
+  "22-SMI": [
+   "To Smithers",
+   "To Telkwa"
+  ],
+  "23-SMI": [
+   "To Witset",
+   "To Smithers"
+  ],
+  "1-WCT": [
+   "Tofino",
+   "Ucluelet"
+  ],
+  "99-WHI": [
+   "Commuter - To Pemberton",
+   "Commuter - to Whistler"
+  ],
+  "100-WHI": [
+   "",
+   "Pemberton Local"
+  ],
+  "1-CLR": [
+   "Vavenby",
+   ""
+  ],
+  "2-CLR": [
+   "Blackpool",
+   ""
+  ],
+  "3-CLR": [
+   "Community Loop",
+   ""
+  ],
+  "10-CLR": [
+   "Connector to Vavenby Via Clearwater",
+   "Valley Connector to Kamloops"
+  ],
+  "1-100M": [
+   "100 Mile House",
+   ""
+  ],
+  "2-100M": [
+   "108 Ranch",
+   ""
+  ],
+  "1-ASH": [
+   "Ashcroft-Clinton",
+   "Ashcroft-Clinton"
+  ]
+ }
+}
