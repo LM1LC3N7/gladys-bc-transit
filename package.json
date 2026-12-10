@@ -1,6 +1,6 @@
 {
   "name": "gladys-bc-transit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Gladys Assistant external integration for the buses of British Columbia outside Metro Vancouver (Victoria, Kelowna, Nanaimo, Kamloops and 31 other systems): next departures in real time and rapid line status, from the BC Transit open data. Unofficial.",
   "type": "module",
