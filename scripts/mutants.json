@@ -322,5 +322,77 @@
     "file": "src/devices/suggestions.js",
     "from": "{ operators: config.operators }",
     "to": "{ operators: [] }"
+  },
+  {
+    "name": "r1 I1: Kelowna 97 route id typo",
+    "file": "src/network.js",
+    "from": "routeIds: ['97-KEL']",
+    "to": "routeIds: ['97-VIC']"
+  },
+  {
+    "name": "r1 I1: Victoria 95 route id of Kelowna",
+    "file": "src/network.js",
+    "from": "routeIds: ['95-VIC']",
+    "to": "routeIds: ['95-KEL']"
+  },
+  {
+    "name": "r1 I1: Nanaimo 1 route id of Kamloops",
+    "file": "src/network.js",
+    "from": "routeIds: ['1-NAN']",
+    "to": "routeIds: ['1-KAM']"
+  },
+  {
+    "name": "r1 I2: a 200 without stopTimes read as no departure",
+    "file": "src/api/transitous.js",
+    "from": "if (!Array.isArray(payload?.stopTimes)) {",
+    "to": "if (!payload) {"
+  },
+  {
+    "name": "r1 I3: no negative cache",
+    "file": "src/api/realtime.js",
+    "from": "if (isFeedGone(err)) feedFailures.set",
+    "to": "if (false) feedFailures.set"
+  },
+  {
+    "name": "r1 M1: floor without tolerance",
+    "file": "src/api/realtime.js",
+    "from": "Math.max(config.departures_poll_frequency * 1000, FEED_REBUILD_MS) * 0.9",
+    "to": "Math.max(config.departures_poll_frequency * 1000 * 0.9, FEED_REBUILD_MS)"
+  },
+  {
+    "name": "r1 M2: frozen header served as live",
+    "file": "src/api/realtime.js",
+    "from": "if (feed.entities === 0 || stale) empty.push",
+    "to": "if (feed.entities === 0) empty.push"
+  },
+  {
+    "name": "r1 M3: timetable beyond 12 h kept",
+    "file": "src/devices/stop.js",
+    "from": "departure.minutes <= FALLBACK_HORIZON_MINUTES",
+    "to": "departure.minutes >= 0"
+  },
+  {
+    "name": "r1 M4: shared stop named after the smaller system",
+    "file": "src/devices/stop.js",
+    "from": "stopByCode(code)?.operators?.[0]",
+    "to": "stopByCode(code)?.operators?.at(-1)"
+  },
+  {
+    "name": "r1 M5: no service reads disconnected",
+    "file": "src/status.js",
+    "from": "connected: !all || outage.noService,",
+    "to": "connected: !all,"
+  },
+  {
+    "name": "r1 M6: refresh loop sequential",
+    "file": "src/devices/refreshLoop.js",
+    "from": "Math.min(REFRESH_CONCURRENCY, queue.length)",
+    "to": "Math.min(1, queue.length)"
+  },
+  {
+    "name": "r1 widgets: localized heading stringified",
+    "file": "src/widgets/index.js",
+    "from": "name && typeof name === 'object'",
+    "to": "false"
   }
 ]

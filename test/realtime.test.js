@@ -17,6 +17,7 @@ import {
   redact,
   setPolledStops,
   STALE_FEED_MAX_MS,
+  STALE_FEED_SECONDS,
   FEED_REBUILD_MS,
 } from '../src/api/realtime.js';
 import { GtfsRealtimeDecodeError } from '../src/api/gtfsRealtime.js';
@@ -285,21 +286,23 @@ test('a wall clock set back an hour neither keeps the feed fresh nor reads it ea
   // An hour back on the wall clock, a minute later on the monotonic one: read.
   await fetchDepartures(config, stop, { now: NOW_MS - 3_600_000, mono: 61_000 });
   assert.equal(calls.length, 2);
-  // An hour forward on the wall clock, 10 s later: not read again.
-  await fetchDepartures(config, stop, { now: NOW_MS + 3_600_000, mono: 71_000 });
+  // Nine minutes forward on the wall clock (under the stale header age),
+  // 10 s later: not read again.
+  await fetchDepartures(config, stop, { now: NOW_MS + 9 * 60_000, mono: 71_000 });
   assert.equal(calls.length, 2);
 });
 
-test('the feed is never read again under 30 s, the minimum interval included', async () => {
+test('the feed is read every 30 s at the minimum interval, never sooner than 27 s', async () => {
   const fast = normalizeConfig({ stops: '101632', departures_poll_frequency: 30 });
   const calls = stubFetch({ [FEED]: feed() });
   await getTripUpdates(fast, { now: NOW_MS, mono: 0 });
-  // 28 s later: within the tick tolerance of a 30 s interval, but the operator
-  // has not rebuilt its feed yet.
-  await getTripUpdates(fast, { now: NOW_MS + 28_000, mono: 28_000 });
+  // 26 s later: the operator has not rebuilt its feed yet.
+  await getTripUpdates(fast, { now: NOW_MS + 26_000, mono: 26_000 });
   assert.equal(calls.length, 1);
   assert.equal(FEED_REBUILD_MS, 30_000);
-  await getTripUpdates(fast, { now: NOW_MS + 30_000, mono: 30_000 });
+  // The next tick lands a few ms before 30 s: within the tenth of tolerance,
+  // it reads the feed (the 30 s setting is kept, never 60 s).
+  await getTripUpdates(fast, { now: NOW_MS + 29_960, mono: 29_960 });
   assert.equal(calls.length, 2);
 });
 
@@ -380,8 +383,8 @@ test('a system publishing no trip at all is never "no departure"', async () => {
     (err) =>
       err instanceof NoRealtimeError &&
       err instanceof RealtimeApiError &&
-      /Kelowna: no real-time data/.test(err.userMessage.en) &&
-      /Kelowna : aucune donnée/.test(err.userMessage.fr),
+      /Kelowna: no service or an empty real-time feed/.test(err.userMessage.en) &&
+      /Kelowna : pas de service ou flux temps réel vide/.test(err.userMessage.fr),
   );
   // A trip somewhere else in the system: the stop has no departure, truly.
   clearRealtimeCache();
@@ -438,4 +441,69 @@ test('the direction of a trip, when Transitous does not know it, is the one of t
   assert.equal(departure.route, '97');
   assert.equal(departure.headsign, directionHeadsign('97-KEL', 1));
   assert.ok(departure.headsign.length > 0);
+});
+
+test('a feed gone (404, 410) or not a feed (HTML) is read once per cycle, never once per stop', async () => {
+  const period = config.departures_poll_frequency * 1000;
+  const answers = [
+    { status: 404, body: 'Not Found' },
+    { status: 410, body: 'Gone' },
+    { status: 200, body: '<!doctype html><html><body>Maintenance</body></html>' },
+    { status: 200, body: '' },
+  ];
+  for (const answer of answers) {
+    clearRealtimeCache();
+    const calls = stubFetch({ [FEED]: answer });
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      // The refresh loop polls the three stops one after the other.
+      for (const [index, stop] of config.watched.stops.entries()) {
+        const mono = 1_000 + cycle * period + index * 200;
+        await assert.rejects(
+          fetchDepartures(config, stop, { now: NOW_MS + mono, mono }),
+          `${answer.status} ${answer.body}`,
+        );
+      }
+      assert.equal(calls.length, cycle + 1, `${answer.status} ${answer.body}: cycle ${cycle}`);
+    }
+  }
+  // After a good read, the last good feed stands in: still one read per cycle.
+  clearRealtimeCache();
+  stubFetch({ [FEED]: feed() });
+  await fetchDepartures(config, config.watched.stops[0], { now: NOW_MS, mono: 0 });
+  restoreFetch();
+  const calls = stubFetch({ [FEED]: { status: 200, body: '<html>oops</html>' } });
+  for (let cycle = 1; cycle <= 2; cycle += 1) {
+    for (const [index, stop] of config.watched.stops.entries()) {
+      const mono = cycle * period + index * 200;
+      const board = await fetchDepartures(config, stop, { now: NOW_MS, mono });
+      assert.ok(board.length > 0);
+    }
+    assert.equal(calls.length, cycle);
+  }
+});
+
+test('a TripUpdates header frozen over 10 minutes is no real time, never live predictions', async () => {
+  const frozen = (age) =>
+    encodeFeed({
+      timestamp: NOW - age,
+      entities: [
+        {
+          tripUpdate: {
+            trip: { tripId: 'frozen', routeId: '17-VIC' },
+            stopTimeUpdates: [{ stopId: '101632', departure: { time: NOW + 300 } }],
+          },
+        },
+      ],
+    });
+  const stop = config.watched.stops[0];
+  stubFetch({ [FEED]: frozen(STALE_FEED_SECONDS + 60) });
+  await assert.rejects(fetchDepartures(config, stop, { now: NOW_MS, mono: 0 }), NoRealtimeError);
+  // Under the limit: served.
+  clearRealtimeCache();
+  stubFetch({ [FEED]: frozen(STALE_FEED_SECONDS - 60) });
+  const board = await fetchDepartures(config, stop, { now: NOW_MS, mono: 0 });
+  assert.deepEqual(
+    board.map((departure) => departure.tripId),
+    ['frozen'],
+  );
 });

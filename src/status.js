@@ -148,7 +148,9 @@ export function describeStatus(gladys, config) {
     };
     const all = outage.keys.length === createdKeys.length;
     return {
-      connected: !all,
+      // A system without service right now (its night, an empty feed) is not
+      // a disconnection: the server answers, the message says what is missing.
+      connected: !all || outage.noService,
       message: {
         en: `${why.en} ${all ? 'Every device shows' : `${outage.keys.length} device(s) show`} “Unknown” or 999 until the next good read.${all ? '' : SOURCE.en}`,
         fr: `${why.fr} ${all ? 'Tous les appareils affichent' : `${outage.keys.length} appareil(s) affiche(nt)`} « Inconnu » ou 999 jusqu’à la prochaine bonne lecture.${all ? '' : SOURCE.fr}`,

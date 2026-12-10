@@ -18,7 +18,7 @@ import {
   pollDevice,
   refreshDeviceNow,
 } from '../src/devices/index.js';
-import { NO_DEPARTURE_MINUTES } from '../src/devices/stop.js';
+import { FALLBACK_HORIZON_MINUTES, NO_DEPARTURE_MINUTES, namePrefix } from '../src/devices/stop.js';
 import { createBikeStationBlueprint } from '../src/devices/bikeStation.js';
 import { assertCoreDevice } from './helpers/coreFeature.js';
 import { clearPollSchedule } from '../src/devices/pollSchedule.js';
@@ -27,7 +27,7 @@ import { clearPublishReports } from '../src/devices/publish.js';
 import { clearReadings } from '../src/devices/readings.js';
 import { clearSceneMemory } from '../src/scenes/triggers.js';
 import { clearRealtimeCache } from '../src/api/realtime.js';
-import { clearTransitousCache } from '../src/api/transitous.js';
+import { clearFallbackCache, clearTransitousCache } from '../src/api/transitous.js';
 import { clearSuggestions } from '../src/devices/suggestions.js';
 import { NETWORK } from '../src/network.js';
 
@@ -365,7 +365,7 @@ test('a system publishing no trip: its timetable stands in, marked "~", or nothi
   const now = Math.floor(Date.now() / 1000);
   const calls = stubFetch({
     [TRIP_UPDATES]: encodeFeed({ timestamp: now }),
-    '/v5/stoptimes': stopTimesPayload(Date.now(), [{ minutes: 7 }]),
+    '/v5/stoptimes': stopTimesPayload(Date.now() + 30_000, [{ minutes: 7 }]),
   });
   const gladys = createFakeGladys();
   const victoria = normalizeConfig({ stops: '101632', watch_lines: false, language: 'en' });
@@ -381,7 +381,34 @@ test('a system publishing no trip: its timetable stands in, marked "~", or nothi
   const kelowna = normalizeConfig({ stops: '103079', watch_lines: false, language: 'en' });
   const [blueprint] = buildBlueprints(createFakeGladys(), kelowna);
   await assert.rejects(blueprint.read(kelowna), (err) =>
-    /Kelowna: no real-time data published right now/.test(err.userMessage.en),
+    /Kelowna: no service or an empty real-time feed right now/.test(err.userMessage.en),
   );
   assert.equal(calls.filter((call) => call.url.includes('/v5/stoptimes')).length, 1);
+});
+
+test('a timetable departure beyond 12 hours is never published as 999 with "~1013 min"', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  assert.equal(FALLBACK_HORIZON_MINUTES, 720);
+  clearFallbackCache();
+  stubFetch({
+    [TRIP_UPDATES]: encodeFeed({ timestamp: now }),
+    '/v5/stoptimes': stopTimesPayload(Date.now() + 30_000, [{ minutes: 700 }, { minutes: 1013 }]),
+  });
+  const gladys = createFakeGladys();
+  const victoria = normalizeConfig({ stops: '101632', watch_lines: false, language: 'en' });
+  await pollDevice(gladys, { external_id: 'transit-stop:101632' }, victoria);
+  const byFeature = Object.fromEntries(
+    gladys.published.map((state) => [state.featureExternalId, state.state ?? state.text]),
+  );
+  assert.equal(byFeature['transit-stop:101632:departures'], '17 ~700 min');
+  assert.equal(byFeature['transit-stop:101632:departure_1'], 700);
+  assert.equal(byFeature['transit-stop:101632:departure_2'], NO_DEPARTURE_MINUTES);
+  assert.equal(byFeature['transit-stop:101632:departure_2_route'], '');
+});
+
+test('a stop shared by two systems is named after the bigger one', () => {
+  // 100003 is served by Victoria (48) and Cowichan Valley (10).
+  assert.equal(namePrefix('100003'), 'Victoria – ');
+  assert.equal(namePrefix('101632'), 'Victoria – ');
+  assert.equal(namePrefix('103079'), 'Kelowna – ');
 });

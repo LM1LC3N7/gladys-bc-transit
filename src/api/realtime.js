@@ -45,8 +45,8 @@ const logger = createLogger({ name: 'realtime' });
 const DEPARTED_GRACE_SECONDS = 30;
 
 // A feed whose header is older than this is not real-time any more: the
-// operator's side has stalled. It is still served (it is the best information
-// there is), but the logs say so once.
+// operator's side has stalled. Its predictions are set aside (as for a feed
+// without a trip: the timetable or "unknown"), and the logs say so once.
 export const STALE_FEED_SECONDS = 10 * 60;
 
 // The floor between two reads of the TripUpdates feed of a system. The server
@@ -239,6 +239,14 @@ export function redact(text, key) {
 const feedCaches = new Map();
 /** @type {Map<number, { key: string, promise: Promise<object> }>} */
 const feedsInFlight = new Map();
+/**
+ * The last failed read of each system, kept for one refresh interval (a
+ * negative cache): a feed gone (404, 410), an HTML page or a body that does
+ * not decode is read once per cycle, never once per stop of the system.
+ * `fallback` is the last good read standing in, when there is one.
+ * @type {Map<number, { mono: number, key: string, error: Error, fallback?: object }>}
+ */
+const feedFailures = new Map();
 /** The operator ids whose stale header was already logged. */
 const staleFeedReported = new Set();
 let missingRouteReported = false;
@@ -267,6 +275,7 @@ export function clearRealtimeCache() {
   stopFeeds.clear();
   feedCaches.clear();
   feedsInFlight.clear();
+  feedFailures.clear();
   staleFeedReported.clear();
   missingRouteReported = false;
   polledStops = [];
@@ -304,12 +313,16 @@ export class NoRealtimeError extends RealtimeApiError {
     const names = operators.map((id) => operatorById(id)?.name ?? String(id)).join(', ');
     super(`No real-time trip in the feed of ${names}`, {
       userMessage: {
-        en: `${names}: no real-time data published right now, departures unknown.`,
-        fr: `${names} : aucune donnée en temps réel publiée pour l’instant, passages inconnus.`,
+        en: `${names}: no service or an empty real-time feed right now, departures unknown.`,
+        fr: `${names} : pas de service ou flux temps réel vide pour l’instant, passages inconnus.`,
       },
     });
     this.name = 'NoRealtimeError';
     this.operators = operators;
+    // The server answers well, the system has no service right now (its
+    // night) or an empty feed: the status line stays "connected"
+    // (src/devices/outage.js, src/status.js).
+    this.noService = true;
   }
 }
 
@@ -338,6 +351,19 @@ async function readTripUpdates(config, operator, stopIds) {
 }
 
 /**
+ * A failure the next request of the same cycle would only repeat: the feed
+ * gone (404, 410, another 4xx), or a body that is not the feed (HTML, empty,
+ * no header). A rate limit, a 5xx or a timeout pauses the source instead
+ * (src/api/http.js), which then answers without any request.
+ * @param {Error} err
+ */
+function isFeedGone(err) {
+  if (err instanceof GtfsRealtimeDecodeError) return true;
+  const status = /** @type {{ status?: number }} */ (err).status;
+  return Number.isInteger(status) && status >= 400 && status < 500 && status !== 429;
+}
+
+/**
  * The decoded feed of one operator id, read at most once per refresh
  * interval whatever the number of stops asking, and once for concurrent
  * askers.
@@ -350,9 +376,10 @@ function getOperatorFeed(config, operator, { now, mono, fresh, stops }) {
   const stopIds = watchedStopIds(stops);
   const key = `${config.api_key}\u0000${stopIds.join(',')}`;
   // A tenth of the interval of tolerance, like the poll schedule: the poll of
-  // the last stop of a cycle must not trigger a second read of the feed. But
-  // never under FEED_REBUILD_MS.
-  const maxAgeMs = Math.max(config.departures_poll_frequency * 1000 * 0.9, FEED_REBUILD_MS);
+  // the last stop of a cycle must not trigger a second read of the feed. The
+  // floor has the same tolerance: at the 30 s setting, the tick lands a few
+  // ms before the cache is 30 s old, and must still read the feed.
+  const maxAgeMs = Math.max(config.departures_poll_frequency * 1000, FEED_REBUILD_MS) * 0.9;
   const cached = feedCaches.get(operator);
   // The age of the cache is read on the monotonic clock (`mono`): a wall
   // clock set back must not keep an old feed "fresh" until it catches up.
@@ -365,6 +392,16 @@ function getOperatorFeed(config, operator, { now, mono, fresh, stops }) {
   ) {
     return Promise.resolve(cached);
   }
+  const failed = feedFailures.get(operator);
+  if (
+    !fresh &&
+    failed &&
+    failed.key === key &&
+    mono - failed.mono >= 0 &&
+    mono - failed.mono < maxAgeMs
+  ) {
+    return failed.fallback ? Promise.resolve(failed.fallback) : Promise.reject(failed.error);
+  }
   const inFlight = feedsInFlight.get(operator);
   if (!fresh && inFlight && inFlight.key === key) {
     return inFlight.promise;
@@ -373,6 +410,7 @@ function getOperatorFeed(config, operator, { now, mono, fresh, stops }) {
     .then((decoded) => {
       const feed = { at: now, mono, key, ...decoded };
       feedCaches.set(operator, feed);
+      feedFailures.delete(operator);
       return feed;
     })
     .catch((err) => {
@@ -384,10 +422,12 @@ function getOperatorFeed(config, operator, { now, mono, fresh, stops }) {
         mono - lastGood.mono >= 0 &&
         mono - lastGood.mono < STALE_FEED_MAX_MS
       ) {
-        // The cache keeps its age: the next poll reads the feed again.
+        // The cache keeps its age: the next cycle reads the feed again.
         logger.debug(`TripUpdates of ${operator}: ${err.message}, the last good read stands in`);
+        feedFailures.set(operator, { mono, key, error: err, fallback: lastGood });
         return lastGood;
       }
+      if (isFeedGone(err)) feedFailures.set(operator, { mono, key, error: err });
       throw err;
     })
     .finally(() => {
@@ -583,29 +623,36 @@ export async function fetchDepartures(
   });
   const nowSeconds = Math.floor(now / 1000);
   const empty = [];
+  const usable = [];
   for (const operator of operators) {
     const result = merged.operators.get(operator);
     if (result?.error) throw result.error;
     const feed = result?.feed;
     if (!feed) continue;
-    if (feed.entities === 0) empty.push(operator);
-    if (
-      feed.timestamp &&
-      nowSeconds - feed.timestamp > STALE_FEED_SECONDS &&
-      !staleFeedReported.has(operator)
-    ) {
+    // A header older than STALE_FEED_SECONDS: the operator's side has
+    // stalled, its predictions are not real time any more. Like a feed
+    // without a trip, it gives no departure (the timetable stands in, or the
+    // board goes unknown), never old predictions served as live ones.
+    const stale = Boolean(feed.timestamp) && nowSeconds - feed.timestamp > STALE_FEED_SECONDS;
+    if (stale && !staleFeedReported.has(operator)) {
       staleFeedReported.add(operator);
       logger.warn(
         `The ${operatorById(operator)?.name ?? operator} feed is ` +
           `${Math.round((nowSeconds - feed.timestamp) / 60)} minutes old: ` +
-          'the predictions may be out of date.',
+          'its predictions are set aside until it moves again.',
       );
     }
+    if (feed.entities === 0 || stale) empty.push(operator);
+    else usable.push(feed);
   }
   if (operators.length > 0 && empty.length === operators.length) {
     throw new NoRealtimeError(empty);
   }
-  const departures = departuresFromFeed(merged, stop, nowSeconds);
+  const departures = departuresFromFeed(
+    operators.length > 0 ? { stopTimes: usable.flatMap((feed) => feed.stopTimes) } : merged,
+    stop,
+    nowSeconds,
+  );
   logger.debug(`Stop ${stopPlatformId(stop)}: ${departures.length} departure(s)`);
   return departures;
 }

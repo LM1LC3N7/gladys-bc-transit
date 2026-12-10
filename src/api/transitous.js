@@ -168,8 +168,13 @@ async function stopTimesAt(id, count, ids, prefix) {
   const payload = await getJson(
     `/v5/stoptimes?stopId=${encodeURIComponent(prefix + id)}&n=${count}`,
   );
+  // A 200 without the list ({}, {"error": …}, a null list) is a failed read,
+  // never "no departure": only an empty list says that.
+  if (!Array.isArray(payload?.stopTimes)) {
+    throw new TransitousError('Transitous /v5/stoptimes answered without a stopTimes list');
+  }
   const departures = [];
-  for (const entry of Array.isArray(payload?.stopTimes) ? payload.stopTimes : []) {
+  for (const entry of payload.stopTimes) {
     if (entry?.cancelled || entry?.tripCancelled) continue;
     const place = entry?.place ?? {};
     if (place.stopId && !ids.has(gtfsId(place.stopId))) continue;

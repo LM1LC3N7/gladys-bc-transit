@@ -23,7 +23,9 @@ export const OUTAGE_AFTER_MS = 5 * 60_000;
 
 /**
  * @type {Map<string, { failures: number, since: number, inOutage: boolean,
- *   userMessage?: { en: string, fr: string } }>} per blueprint key
+ *   noService: boolean, userMessage?: { en: string, fr: string } }>} per
+ *   blueprint key; `noService`: the last failure was a system without service
+ *   or with an empty feed (the server answers), not a server down
  */
 const failing = new Map();
 
@@ -58,9 +60,10 @@ function notify() {
  *   started the outage (publish the unknown states, once)
  */
 export function recordReadFailure(key, err, now = performance.now()) {
-  const entry = failing.get(key) ?? { failures: 0, since: now, inOutage: false };
+  const entry = failing.get(key) ?? { failures: 0, since: now, inOutage: false, noService: false };
   entry.failures += 1;
   if (err?.userMessage) entry.userMessage = err.userMessage;
+  entry.noService = err?.noService === true;
   failing.set(key, entry);
   if (entry.inOutage) return { entered: false, inOutage: true };
   if (entry.failures >= OUTAGE_AFTER_FAILURES || now - entry.since >= OUTAGE_AFTER_MS) {
@@ -86,16 +89,35 @@ export function recordReadSuccess(key) {
   return false;
 }
 
+/** The most explanations the status line joins (one per failing system). */
+export const MAX_OUTAGE_MESSAGES = 3;
+
 /**
- * The devices in outage, among the given keys, with the last explanation
- * one of them carried.
+ * The devices in outage, among the given keys, with the explanations they
+ * carry (each one once, MAX_OUTAGE_MESSAGES at most: two systems failing for
+ * two reasons are both said), and whether every one of them is only a system
+ * without service right now (`noService`: the server answers).
  * @param {string[]} keys
- * @returns {{ keys: string[], userMessage?: { en: string, fr: string } }}
+ * @returns {{ keys: string[], noService: boolean,
+ *   userMessage?: { en: string, fr: string } }}
  */
 export function outageOf(keys) {
   const down = keys.filter((key) => failing.get(key)?.inOutage);
-  const userMessage = down.map((key) => failing.get(key).userMessage).find(Boolean);
-  return { keys: down, userMessage };
+  const messages = [];
+  for (const key of down) {
+    const message = failing.get(key).userMessage;
+    if (message && !messages.some((known) => known.en === message.en)) messages.push(message);
+  }
+  const shown = messages.slice(0, MAX_OUTAGE_MESSAGES);
+  const userMessage =
+    shown.length > 0
+      ? {
+          en: shown.map((message) => message.en).join(' '),
+          fr: shown.map((message) => message.fr).join(' '),
+        }
+      : undefined;
+  const noService = down.length > 0 && down.every((key) => failing.get(key).noService);
+  return { keys: down, noService, userMessage };
 }
 
 /** Forget every failure (configuration change, and tests). */

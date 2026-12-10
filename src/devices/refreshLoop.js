@@ -55,6 +55,15 @@ export function refreshTickMs(config) {
 }
 
 /**
+ * The devices refreshed at once: a system whose feed hangs (10 s) must not
+ * hold the stops of the others for its whole timeout, and the feeds of a
+ * system are shared (one read in flight), so a few at once costs no request.
+ * Bounded, so a house watching many stops of a timetable-only system does not
+ * send them all to Transitous in one burst.
+ */
+export const REFRESH_CONCURRENCY = 4;
+
+/**
  * Refresh every device the user created, once.
  *
  * `gladys.devices` is the SDK's own cache of the devices created out of this
@@ -63,7 +72,8 @@ export function refreshTickMs(config) {
  * reads a feed for a device nobody added.
  *
  * A device that fails is logged and the loop moves on: one unreachable feed
- * must not stop the others from refreshing.
+ * must not stop the others from refreshing, nor delay them (the devices are
+ * refreshed REFRESH_CONCURRENCY at a time).
  *
  * @param {object} gladys
  * @param {ReturnType<import('../config.js').normalizeConfig>} config
@@ -75,13 +85,17 @@ export async function refreshCreatedDevices(gladys, config) {
   }
   refreshing = true;
   try {
-    for (const device of gladys.devices ?? []) {
-      try {
-        await pollDevice(gladys, device, config);
-      } catch (err) {
-        logger.warn(`Refreshing ${device.external_id} failed: ${err.message}`);
+    const queue = [...(gladys.devices ?? [])];
+    const worker = async () => {
+      for (let device = queue.shift(); device; device = queue.shift()) {
+        try {
+          await pollDevice(gladys, device, config);
+        } catch (err) {
+          logger.warn(`Refreshing ${device.external_id} failed: ${err.message}`);
+        }
       }
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(REFRESH_CONCURRENCY, queue.length) }, worker));
   } finally {
     refreshing = false;
   }

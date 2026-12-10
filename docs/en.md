@@ -94,7 +94,9 @@ actions say it too.
 
 The BC Transit licence on its data is revocable: if a feed disappears (the
 server answers 404 or 410), the devices of that system show the departures
-unknown after 3 failed reads or 5 minutes, not old values.
+unknown after 3 failed reads or 5 minutes, not old values. Such a feed (or
+one answering an HTML page) is asked once per refresh interval, whatever the
+number of stops of the system.
 
 ## Watching other stops (work, school…)
 
@@ -170,17 +172,17 @@ not been read for a while.
 
 ## Troubleshooting
 
-| Message or symptom                                               | What to do                                                                                             |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| "set the address of your house"                                  | _Settings → Houses_: place the house on the map, then save the configuration of the integration again. |
-| "Gladys did not share the location of your house"                | Reinstall the integration and accept the location access, or type stop numbers.                        |
-| Nothing in the Discover tab                                      | Read the message of the configuration page: it says what is missing.                                   |
-| No stop near home, the house being in British Columbia           | Untick the **Systems** that are not yours (or untick all of them).                                     |
-| "Stop … is not in the stop list"                                 | Check the 6-digit number on the sign. A brand new stop comes with the next version of the integration. |
-| "The open data server did not answer well lately: next try in …" | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.   |
-| "…: no real-time data published right now, departures unknown"   | The system publishes no bus right now (night) or its feed was withdrawn: wait for the next read.       |
-| A stop stays at 999                                              | No departure coming (at night), or a route filter matching no route of the stop.                       |
-| No **BC – Rapid lines** device                                   | Your systems have no rapid line (only Victoria, Kelowna and Nanaimo have one).                         |
+| Message or symptom                                                       | What to do                                                                                                                                                       |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "set the address of your house"                                          | _Settings → Houses_: place the house on the map, then save the configuration of the integration again.                                                           |
+| "Gladys did not share the location of your house"                        | Reinstall the integration and accept the location access, or type stop numbers.                                                                                  |
+| Nothing in the Discover tab                                              | Read the message of the configuration page: it says what is missing.                                                                                             |
+| No stop near home, the house being in British Columbia                   | Untick the **Systems** that are not yours (or untick all of them).                                                                                               |
+| "Stop … is not in the stop list"                                         | Check the 6-digit number on the sign. A brand new stop comes with the next version of the integration.                                                           |
+| "The open data server did not answer well lately: next try in …"         | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.                                                             |
+| "…: no service or an empty real-time feed right now, departures unknown" | The system publishes no bus right now (night), its feed was withdrawn, or its header is over 10 minutes old: wait for the next read. The status stays connected. |
+| A stop stays at 999                                                      | No departure coming (at night), or a route filter matching no route of the stop.                                                                                 |
+| No **BC – Rapid lines** device                                           | Your systems have no rapid line (only Victoria, Kelowna and Nanaimo have one).                                                                                   |
 
 ## Privacy, data and licences
 

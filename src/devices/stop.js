@@ -56,6 +56,13 @@ const logger = createLogger({ name: DEVICE_TYPE });
 // The countdown of "no departure": a sentinel rather than an empty value.
 export const NO_DEPARTURE_MINUTES = 999;
 
+/**
+ * The furthest timetable departure standing in for the real time: 12 hours.
+ * Beyond it a bus is tomorrow's, and 1013 min would be published as 999, the
+ * "no departure" sentinel, while the summary said "~1013 min".
+ */
+export const FALLBACK_HORIZON_MINUTES = 12 * 60;
+
 /** Feature key of the n-th departure countdown (n starts at 1). */
 export const departureFeatureKey = (rank) => `departure_${rank}`;
 /** Feature key of the n-th departure route. */
@@ -281,7 +288,9 @@ export function createStopBlueprint(stop) {
           return fetchDepartures(config, stop).catch((err) => {
             if (err instanceof NoRealtimeError && hasTimetable(stop.id)) {
               logger.debug(`Stop ${platformId}: ${err.message}, the timetable stands in`);
-              return fallbackDepartures(stop);
+              return fallbackDepartures(stop).then((departures) =>
+                departures.filter((departure) => departure.minutes <= FALLBACK_HORIZON_MINUTES),
+              );
             }
             throw err;
           });

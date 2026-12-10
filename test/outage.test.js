@@ -20,6 +20,7 @@ import {
   clearOutages,
   OUTAGE_AFTER_FAILURES,
   OUTAGE_AFTER_MS,
+  outageOf,
   recordReadFailure,
   recordReadSuccess,
   setOutageListener,
@@ -274,4 +275,58 @@ test('a line outage drops the scene memory: no event across the hole', async () 
   assert.equal(await poll(gladys, LINES_ID), 'ok');
   assert.equal(lastText(gladys, `${LINES_ID}:line_vic_95_status`), 'Normal');
   assert.deepEqual(gladys.sceneEvents, []);
+});
+
+// --- Review r1, M5: a system without service is not "disconnected" -------------
+
+test('a system without service at night stays connected, its cause said', async () => {
+  const kelowna = normalizeConfig({ stops: '103079', watch_lines: false, language: 'en' });
+  const gladys = createFakeGladys();
+  gladys.devices = [
+    {
+      external_id: 'transit-stop:103079',
+      name: 'Bus stop',
+      params: [
+        { name: 'stop_code', value: '103079' },
+        { name: 'routes', value: '' },
+      ],
+    },
+  ];
+  const now = Math.floor(Date.now() / 1000);
+  // The real night feed: a header and nothing else; no timetable (Transitous
+  // does not load Kelowna).
+  stubFetch({
+    [new URL(NETWORK.realtime.tripUpdatesUrl(47)).pathname]: encodeFeed({ timestamp: now }),
+  });
+  for (let i = 0; i < OUTAGE_AFTER_FAILURES; i += 1) {
+    clearPollSchedule();
+    clearRealtimeCache();
+    await pollDevice(gladys, { external_id: 'transit-stop:103079' }, kelowna).catch(() => {});
+  }
+  const status = describeStatus(gladys, kelowna);
+  assert.equal(status.connected, true);
+  assert.match(status.message.en, /Kelowna: no service or an empty real-time feed right now/);
+  assert.match(status.message.en, /Every device shows/);
+
+  // The server down for the same device: disconnected.
+  clearOutages();
+  for (let i = 0; i < OUTAGE_AFTER_FAILURES; i += 1) {
+    recordReadFailure('transit-stop:103079', { userMessage: { en: 'Down.', fr: 'En panne.' } });
+  }
+  const keys = describeStatus(gladys, kelowna);
+  assert.equal(keys.connected, false, keys.message.en);
+});
+
+test('two systems failing for two reasons: both said, each once', () => {
+  const quiet = { noService: true, userMessage: { en: 'Kelowna: night.', fr: 'Kelowna : nuit.' } };
+  const down = { userMessage: { en: 'Victoria: down.', fr: 'Victoria : panne.' } };
+  for (let i = 0; i < OUTAGE_AFTER_FAILURES; i += 1) {
+    recordReadFailure('a', quiet);
+    recordReadFailure('b', quiet);
+    recordReadFailure('c', down);
+  }
+  const outage = outageOf(['a', 'b', 'c']);
+  assert.equal(outage.userMessage.en, 'Kelowna: night. Victoria: down.');
+  assert.equal(outage.noService, false);
+  assert.equal(outageOf(['a', 'b']).noService, true);
 });

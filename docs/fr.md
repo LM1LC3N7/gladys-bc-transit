@@ -105,7 +105,9 @@ prochaine bonne lecture. Les widgets et les actions de scène le disent aussi.
 La licence de BC Transit sur ses données est révocable : si un flux
 disparaît (le serveur répond 404 ou 410), les appareils de ce réseau
 affichent les passages inconnus après 3 lectures ratées ou 5 minutes, pas
-d’anciennes valeurs.
+d’anciennes valeurs. Un tel flux (ou un flux qui répond par une page HTML)
+est demandé une fois par intervalle de rafraîchissement, quel que soit le
+nombre d’arrêts du réseau.
 
 ## Suivre d’autres arrêts (travail, école…)
 
@@ -182,17 +184,17 @@ minutes, ou n’a pas été lu depuis un moment.
 
 ## Dépannage
 
-| Message ou symptôme                                                           | Que faire                                                                                                     |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| « indiquez l’adresse de votre maison »                                        | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.         |
-| « Gladys n’a pas partagé la position de votre maison »                        | Réinstallez l’intégration et acceptez l’accès à la position, ou tapez des numéros d’arrêt.                    |
-| Rien dans l’onglet Découverte                                                 | Lisez le message de la page de configuration : il dit ce qui manque.                                          |
-| Aucun arrêt près de chez moi, la maison étant en Colombie-Britannique         | Décochez les **Réseaux** qui ne sont pas les vôtres (ou décochez-les tous).                                   |
-| « L’arrêt … n’est pas dans la liste des arrêts »                              | Vérifiez le numéro du panneau. Un arrêt tout neuf arrive avec la version suivante de l’intégration.           |
-| « Le serveur de données ouvertes a mal répondu ces derniers temps : … »       | Rien à faire : l’intégration réessaie d’elle-même à ce moment ; les appareils affichent 999 / `Inconnu`.      |
-| « … : aucune donnée en temps réel publiée pour l’instant, passages inconnus » | Le réseau ne publie aucun bus en ce moment (la nuit) ou son flux a été retiré : attendez la lecture suivante. |
-| Un arrêt reste à 999                                                          | Aucun passage à venir (la nuit), ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.          |
-| Pas d’appareil **BC – Lignes rapides**                                        | Vos réseaux n’ont pas de ligne rapide (seuls Victoria, Kelowna et Nanaimo en ont une).                        |
+| Message ou symptôme                                                              | Que faire                                                                                                                                                                 |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « indiquez l’adresse de votre maison »                                           | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.                                                                     |
+| « Gladys n’a pas partagé la position de votre maison »                           | Réinstallez l’intégration et acceptez l’accès à la position, ou tapez des numéros d’arrêt.                                                                                |
+| Rien dans l’onglet Découverte                                                    | Lisez le message de la page de configuration : il dit ce qui manque.                                                                                                      |
+| Aucun arrêt près de chez moi, la maison étant en Colombie-Britannique            | Décochez les **Réseaux** qui ne sont pas les vôtres (ou décochez-les tous).                                                                                               |
+| « L’arrêt … n’est pas dans la liste des arrêts »                                 | Vérifiez le numéro du panneau. Un arrêt tout neuf arrive avec la version suivante de l’intégration.                                                                       |
+| « Le serveur de données ouvertes a mal répondu ces derniers temps : … »          | Rien à faire : l’intégration réessaie d’elle-même à ce moment ; les appareils affichent 999 / `Inconnu`.                                                                  |
+| « … : pas de service ou flux temps réel vide pour l’instant, passages inconnus » | Le réseau ne publie aucun bus en ce moment (la nuit), son flux a été retiré ou son en-tête a plus de 10 minutes : attendez la lecture suivante. Le statut reste connecté. |
+| Un arrêt reste à 999                                                             | Aucun passage à venir (la nuit), ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.                                                                      |
+| Pas d’appareil **BC – Lignes rapides**                                           | Vos réseaux n’ont pas de ligne rapide (seuls Victoria, Kelowna et Nanaimo en ont une).                                                                                    |
 
 ## Vie privée, données et licences
 

@@ -47,7 +47,23 @@
   the system, else the read fails and the outage path shows the departures
   unknown. A feed without a header timestamp is refused the same way. Side
   effect, accepted: a small system with no bus at all at night shows its
-  timetable or "unknown", not "no departure".
+  timetable or "unknown", not "no departure". Review r1 (M5): that case is
+  not a disconnection (the server answers): the status line stays
+  `connected` and reads "Kelowna: no service or an empty real-time feed
+  right now, departures unknown"; several systems failing for several
+  reasons are all said (3 at most). A TripUpdates header over 10 minutes
+  old (M2) is treated the same way (timetable "~" or unknown), never served
+  as live predictions. A timetable departure beyond 12 hours (M3) is left
+  off the board (it would publish 999, the "no departure" sentinel).
+- **A feed gone** (review r1, I3): a 404/410 (any 4xx but 429) or a body that
+  is not a feed (HTML, empty, no header) is kept as a negative cache per
+  system for one refresh interval: one request per system and cycle,
+  whatever the number of stops. 429/5xx/timeouts keep the growing pause of
+  `src/api/http.js`. The cache floor carries the same tenth of tolerance as
+  the interval (M1: the 30 s setting reads every 30 s, not every 60 s).
+- **Refresh loop** (review r1, M6): devices are refreshed 4 at a time, so a
+  system whose feed hangs (10 s) does not hold the others; the feeds of a
+  system stay shared (one read in flight).
 - **A stop shared by two systems** (85 stops) reads both feeds and merges
   them; one failing fails the stop (half a board would read as "that route
   is not coming"). Its device is prefixed with the bigger system.
@@ -57,7 +73,16 @@
   a rapid line has no lines device. Each system's alerts are read apart: a
   failing or stale one makes its lines `Unknown`, the others are read; all
   failing throws (outage path). Names "Victoria 95"…, not "Blink" nor
-  "RapidBus" (operator brands).
+  "RapidBus" (operator brands). The route ids are pinned by a test with
+  literal values, checked against `gtfs/routes.json` (review r1, I1).
+- **Line names in the destinations** (review r1, I4, decision of the
+  orchestrator, 2026-12-10): "Blink - to Downtown", "Nanaimo Rapid Line - to
+  …" are kept as they come. They are headsigns of the licensed GTFS data,
+  shown as data (the destination of a bus), never as the name of the module,
+  of a device or of a widget; the code is unchanged.
+- **Alerts of a withdrawn id** (review r1, out of count, accepted): a header
+  without any alert reads "Normal", which cannot be told apart from "no
+  alert"; only the TripUpdates feed of the same system would say it.
 - **Alert texts**: alerts are protobuf (not the JSON form of LTC). A generic
   capital title ("STOP CLOSURE") or no title gives way to the description,
   flattened to one line; the "ds-…" alerts without any text keep an empty
@@ -112,5 +137,5 @@
   archives are rebuilt every night, new stops come with service changes.
 - Review r2 minors of the sisters still open here too: scene doc note that
   999 also means outage, live next-retry delay, bilingual error for a cut
-  body, frozen TripUpdates header (> 10 min) treated as stale, the 5-minute
+  body, the 5-minute
   future-header tolerance pinned by +4 / +6 min tests.

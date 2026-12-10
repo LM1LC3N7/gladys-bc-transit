@@ -255,3 +255,19 @@ test('the stop description ages on the monotonic clock, never on the wall clock'
   await describeStop('101632', { mono: 4_000_000 + 2000 });
   assert.equal(calls.length, 2);
 });
+
+test('a 200 without a stopTimes list is an error, never "no departure"', async () => {
+  for (const body of [{}, { error: 'overloaded' }, { stopTimes: null }]) {
+    stubFetch({ '/v5/stoptimes': body });
+    await assert.rejects(stopTimes('101632'), TransitousError, JSON.stringify(body));
+    clearFallbackCache();
+    await assert.rejects(
+      fallbackDepartures({ id: '101632', routes: [] }, { now: NOW, mono: 1_000 }),
+      TransitousError,
+    );
+  }
+  // An empty list is a valid answer: no departure.
+  stubFetch({ '/v5/stoptimes': { stopTimes: [] } });
+  assert.deepEqual(await stopTimes('101632'), []);
+  clearFallbackCache();
+});

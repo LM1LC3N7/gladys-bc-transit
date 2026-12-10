@@ -14,9 +14,10 @@ import { encodeFeed } from './helpers/gtfsRealtimeEncoder.js';
 import { normalizeConfig } from '../src/config.js';
 import { clearReadings } from '../src/devices/readings.js';
 import { clearRealtimeCache } from '../src/api/realtime.js';
-import { departuresContent } from '../src/widgets/index.js';
+import { departuresContent, heading, lineStatusContent } from '../src/widgets/index.js';
 import { truncate, WIDGETS } from '../src/widgets/index.js';
 import { NETWORK } from '../src/network.js';
+import { LINE_STATUS } from '../src/api/lines.js';
 
 const TRIP_UPDATES_PATH = new URL(NETWORK.realtime.tripUpdatesUrl(48)).pathname;
 const ALERTS_PATH = new URL(NETWORK.realtime.alertsUrl(48)).pathname;
@@ -138,4 +139,26 @@ test('an empty board says so', () => {
   const content = departuresContent('Arrêt', []);
   assertValid(content);
   assert.match(content.components[1].text.fr, /Aucun passage/);
+});
+
+test('the lines card is titled in each language, never "[object Object]"', () => {
+  const content = lineStatusContent({
+    lines: [
+      {
+        id: 'vic_95',
+        name: { en: 'Victoria 95', fr: 'Victoria 95' },
+        status: LINE_STATUS.NORMAL,
+        message: '',
+      },
+    ],
+  });
+  assertValid(content);
+  assert.deepEqual(content.components[0].text, { en: 'Rapid lines', fr: 'Lignes rapides' });
+  assert.ok(!JSON.stringify(content).includes('[object Object]'));
+  // Each language cut to the 40-character budget; a plain text stays a text.
+  const long = heading({ en: 'E'.repeat(60), fr: 'F'.repeat(45) });
+  assert.equal(long.text.en.length, 40);
+  assert.equal(long.text.fr, `${'F'.repeat(39)}…`);
+  assertValid({ ttl_seconds: 60, components: [long] });
+  assert.equal(heading('Victoria – Douglas St').text, 'Victoria – Douglas St');
 });

@@ -4,6 +4,8 @@
 
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   classifyAlert,
   fetchLineStatus,
@@ -283,4 +285,42 @@ test('the message of a line is bounded, cut at a word', () => {
   assert.equal(boundMessage('short'), 'short');
   assert.equal(boundMessage('x'.repeat(MAX_MESSAGE)), 'x'.repeat(MAX_MESSAGE));
   assert.equal(boundMessage('x'.repeat(MAX_MESSAGE + 1)).length, MAX_MESSAGE);
+});
+
+test('the rapid lines are pinned to their literal route_id and system', async () => {
+  // Written out, never read from NETWORK.lines: a typo there ("97-VIC", a
+  // wrong operator) would leave a line "Normal" forever.
+  const PINNED = [
+    { id: 'vic_95', routeId: '95-VIC', operator: 48 },
+    { id: 'kel_97', routeId: '97-KEL', operator: 47 },
+    { id: 'nan_1', routeId: '1-NAN', operator: 41 },
+  ];
+  // Each one is a route of the GTFS table the module ships.
+  const table = JSON.parse(
+    readFileSync(fileURLToPath(new URL('../gtfs/routes.json', import.meta.url)), 'utf8'),
+  );
+  for (const { routeId } of PINNED) {
+    assert.ok(Object.hasOwn(table.routes, routeId), `${routeId} in gtfs/routes.json`);
+  }
+  for (const pinned of PINNED) {
+    const alert = {
+      effect: 1,
+      severity: 3,
+      informedEntities: [{ agencyId: '0', routeId: pinned.routeId }],
+      headerText: [{ text: `${pinned.routeId}: detour.`, language: 'en' }],
+    };
+    // The alert only in the feed of its own system, the others empty.
+    const feeds = {};
+    for (const { operator } of PINNED) {
+      feeds[`https://bct.tmix.se/gtfs-realtime/alerts.pb?operatorIds=${operator}`] = feedAt(
+        operator === pinned.operator ? [alert] : [],
+      );
+    }
+    stubFetch(feeds);
+    const status = await fetchLineStatus(ALL, { now: NOW_MS });
+    const expected = Object.fromEntries(
+      PINNED.map(({ id }) => [id, id === pinned.id ? LINE_STATUS.DISRUPTED : LINE_STATUS.NORMAL]),
+    );
+    assert.deepEqual(statuses(status), expected, pinned.routeId);
+  }
 });

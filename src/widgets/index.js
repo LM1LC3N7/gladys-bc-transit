@@ -106,11 +106,18 @@ function messageContent(ttlSeconds, message) {
   };
 }
 
-const heading = (name) => ({
-  type: 'text',
-  variant: WIDGET_TEXT_VARIANTS.HEADING,
-  text: truncate(name, HEADING_MAX),
-});
+/**
+ * A card title: a text, or a localized one (`{ en, fr }`, each language cut
+ * to the budget). Never `String()` of an object: "[object Object]".
+ * @param {string | { en: string, fr: string }} name
+ */
+export function heading(name) {
+  const text =
+    name && typeof name === 'object'
+      ? { en: truncate(name.en, HEADING_MAX), fr: truncate(name.fr, HEADING_MAX) }
+      : truncate(name, HEADING_MAX);
+  return { type: 'text', variant: WIDGET_TEXT_VARIANTS.HEADING, text };
+}
 
 /**
  * The countdown of one departure as the board displays it.

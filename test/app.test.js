@@ -14,7 +14,11 @@ import { createFakeGladys } from './helpers/fakeGladys.js';
 import { restoreFetch, stubFetch } from './helpers/stubFetch.js';
 import { alertsFeed } from './helpers/fixtures.js';
 import { encodeFeed } from './helpers/gtfsRealtimeEncoder.js';
-import { refreshCreatedDevices, stopRefreshLoop } from '../src/devices/refreshLoop.js';
+import {
+  REFRESH_CONCURRENCY,
+  refreshCreatedDevices,
+  stopRefreshLoop,
+} from '../src/devices/refreshLoop.js';
 import { normalizeConfig } from '../src/config.js';
 import { clearPollSchedule } from '../src/devices/pollSchedule.js';
 import { clearStateCache } from '../src/devices/stateCache.js';
@@ -292,6 +296,44 @@ test('a refresh tick finding the previous one still running reads nothing', asyn
     );
     await first;
   } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('a system whose feed hangs does not hold the stops of another system', async () => {
+  const gladys = wiredGladys();
+  const stop = (code) => ({
+    external_id: `transit-stop:${code}`,
+    name: 'Bus stop',
+    params: [
+      { name: 'stop_code', value: code },
+      { name: 'routes', value: '' },
+    ],
+  });
+  // Kelowna first: its feed never answers (until the test lets it go).
+  gladys.devices = [stop('103079'), stop('101632')];
+  const realFetch = globalThis.fetch;
+  const sent = [];
+  let release;
+  const hung = new Promise((resolve) => {
+    release = resolve;
+  });
+  const feed = () =>
+    new Response(encodeFeed({ timestamp: Math.floor(Date.now() / 1000) }), { status: 200 });
+  globalThis.fetch = (url) => {
+    sent.push(String(url));
+    return String(url).includes('operatorIds=47') ? hung.then(feed) : Promise.resolve(feed());
+  };
+  try {
+    assert.ok(REFRESH_CONCURRENCY > 1);
+    const config = normalizeConfig({ stops: '103079, 101632', nearby_stops: 0, language: 'fr' });
+    const tick = refreshCreatedDevices(gladys, config);
+    // Victoria is read while Kelowna still hangs.
+    await until(() => sent.some((url) => url.includes('operatorIds=48')), 'the Victoria read');
+    release();
+    await tick;
+  } finally {
+    release();
     globalThis.fetch = realFetch;
   }
 });
