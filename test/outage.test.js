@@ -27,7 +27,13 @@ import {
 } from '../src/devices/outage.js';
 import { NO_DATA_SUMMARY, NO_DEPARTURE_MINUTES } from '../src/devices/stop.js';
 import { clearSceneMemory } from '../src/scenes/triggers.js';
-import { clearRealtimeCache, STALE_FEED_SECONDS } from '../src/api/realtime.js';
+import {
+  clearRealtimeCache,
+  NoRealtimeError,
+  RealtimeApiError,
+  StaleFeedError,
+  STALE_FEED_SECONDS,
+} from '../src/api/realtime.js';
 import { GtfsRealtimeDecodeError } from '../src/api/gtfsRealtime.js';
 import { clearPauses } from '../src/api/http.js';
 import { fetchLineStatus, LINE_STATUS } from '../src/api/lines.js';
@@ -329,4 +335,18 @@ test('two systems failing for two reasons: both said, each once', () => {
   assert.equal(outage.userMessage.en, 'Kelowna: night. Victoria: down.');
   assert.equal(outage.noService, false);
   assert.equal(outageOf(['a', 'b']).noService, true);
+});
+
+test('a real failure after nights without service ends the "no service" reading', () => {
+  const night = new NoRealtimeError([47]);
+  for (let i = 0; i < OUTAGE_AFTER_FAILURES; i += 1) recordReadFailure('k', night);
+  assert.equal(outageOf(['k']).noService, true);
+  // The server goes down: the status line must say so, not stay "quiet".
+  recordReadFailure('k', new RealtimeApiError('HTTP 503', { status: 503 }));
+  assert.equal(outageOf(['k']).noService, false);
+  // A stalled feed is the server's fault as well.
+  recordReadFailure('k', night);
+  assert.equal(outageOf(['k']).noService, true);
+  recordReadFailure('k', new StaleFeedError([47], 30));
+  assert.equal(outageOf(['k']).noService, false);
 });

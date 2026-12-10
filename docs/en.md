@@ -64,13 +64,14 @@ are grey: "~12 min" means "scheduled in 12 minutes".
 - **Buses**: the real-time predictions of the open data server (GTFS-Realtime,
   HTTPS, open, no key), one feed per system, read once a minute for all your
   stops of that system at once. The server rebuilds them about every 15
-  seconds; the integration does not read them more often than every 30
+  seconds; the integration does not read them more often than every 27
   seconds. A stop only waits on the feeds of its own systems.
 - **A system without real time right now**: when the feed of a system holds
   no bus at all (a small system at night, or a feed withdrawn), the
   integration does not say "no departure". For the 21 systems Transitous
   loads (Victoria, Nanaimo, Kamloops, the Fraser Valley…), the timetable
-  stands in, every time marked **~**; for the others (Kelowna, Kitimat-
+  stands in for the next 12 hours, every time marked **~** (when the next
+  bus is later than that, the departures are unknown); for the others (Kelowna, Kitimat-
   Stikine, Quesnel, Williams Lake, Revelstoke, Merritt, Mount Waddington,
   Salt Spring Island, Smithers, West Coast, Pemberton Valley, Clearwater,
   100 Mile House, Ashcroft), the departures are unknown.

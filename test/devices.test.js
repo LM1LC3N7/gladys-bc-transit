@@ -26,7 +26,7 @@ import { clearStateCache } from '../src/devices/stateCache.js';
 import { clearPublishReports } from '../src/devices/publish.js';
 import { clearReadings } from '../src/devices/readings.js';
 import { clearSceneMemory } from '../src/scenes/triggers.js';
-import { clearRealtimeCache } from '../src/api/realtime.js';
+import { clearRealtimeCache, NoRealtimeError } from '../src/api/realtime.js';
 import { clearFallbackCache, clearTransitousCache } from '../src/api/transitous.js';
 import { clearSuggestions } from '../src/devices/suggestions.js';
 import { NETWORK } from '../src/network.js';
@@ -404,6 +404,17 @@ test('a timetable departure beyond 12 hours is never published as 999 with "~101
   assert.equal(byFeature['transit-stop:101632:departure_1'], 700);
   assert.equal(byFeature['transit-stop:101632:departure_2'], NO_DEPARTURE_MINUTES);
   assert.equal(byFeature['transit-stop:101632:departure_2_route'], '');
+
+  // Only buses beyond 12 hours: nothing is known, never "No upcoming departure"
+  // without a "~" (the board stays as it was, then goes unknown).
+  clearFallbackCache();
+  clearRealtimeCache();
+  stubFetch({
+    [TRIP_UPDATES]: encodeFeed({ timestamp: now }),
+    '/v5/stoptimes': stopTimesPayload(Date.now() + 30_000, [{ minutes: 1013 }]),
+  });
+  const [blueprint] = buildBlueprints(createFakeGladys(), victoria);
+  await assert.rejects(blueprint.read(victoria), NoRealtimeError);
 });
 
 test('a stop shared by two systems is named after the bigger one', () => {

@@ -12,6 +12,7 @@ import {
   fetchDepartures,
   getTripUpdates,
   NoRealtimeError,
+  StaleFeedError,
   realtimeErrorFor,
   RealtimeApiError,
   redact,
@@ -497,7 +498,16 @@ test('a TripUpdates header frozen over 10 minutes is no real time, never live pr
     });
   const stop = config.watched.stops[0];
   stubFetch({ [FEED]: frozen(STALE_FEED_SECONDS + 60) });
-  await assert.rejects(fetchDepartures(config, stop, { now: NOW_MS, mono: 0 }), NoRealtimeError);
+  // A stalled server, not a night without service: its own error, no `noService`.
+  await assert.rejects(
+    fetchDepartures(config, stop, { now: NOW_MS, mono: 0 }),
+    (err) =>
+      err instanceof StaleFeedError &&
+      err instanceof NoRealtimeError &&
+      err.noService === false &&
+      /has not been updated for 11 min/.test(err.userMessage.en) &&
+      /plus mis à jour depuis 11 min/.test(err.userMessage.fr),
+  );
   // Under the limit: served.
   clearRealtimeCache();
   stubFetch({ [FEED]: frozen(STALE_FEED_SECONDS - 60) });
@@ -505,5 +515,67 @@ test('a TripUpdates header frozen over 10 minutes is no real time, never live pr
   assert.deepEqual(
     board.map((departure) => departure.tripId),
     ['frozen'],
+  );
+});
+
+test('the failure of one system is kept for that system only: a healthy one keeps reading', async () => {
+  // Two Kelowna stops (47, feed gone) and two Victoria stops (48, healthy),
+  // two cycles: one request per system and per cycle, Victoria's boards live.
+  const both = normalizeConfig({ stops: '102728, 102853, 100000, 100002' });
+  const calls = stubFetch({
+    [KELOWNA]: { status: 404, body: '' },
+    [VICTORIA]: encodeFeed({
+      timestamp: NOW,
+      entities: [
+        {
+          tripUpdate: {
+            trip: { tripId: 'a', routeId: '95-VIC' },
+            stopTimeUpdates: [
+              { stopId: '100000', departure: { time: NOW + 600 } },
+              { stopId: '100002', departure: { time: NOW + 900 } },
+            ],
+          },
+        },
+      ],
+    }),
+  });
+  for (const cycle of [0, 1]) {
+    const mono = cycle * 60_000;
+    for (const stop of both.watched.stops) {
+      const read = fetchDepartures(both, stop, { now: NOW_MS + mono, mono });
+      if (['102728', '102853'].includes(stop.id)) {
+        await assert.rejects(read, /HTTP 404/);
+      } else {
+        assert.equal((await read).length, 1, `${stop.id} cycle ${cycle}`);
+      }
+    }
+  }
+  const per = (url) => calls.filter((call) => call.url === url).length;
+  assert.equal(per(KELOWNA), 2);
+  assert.equal(per(VICTORIA), 2);
+});
+
+test('a stop shared with a frozen feed: only the feed that moves counts', async () => {
+  // 100003 is served by Victoria (48) and Cowichan Valley (10).
+  const frozen = encodeFeed({
+    timestamp: NOW - STALE_FEED_SECONDS - 60,
+    entities: [
+      {
+        tripUpdate: {
+          trip: { tripId: 'old', routeId: '66-COW' },
+          stopTimeUpdates: [{ stopId: '100003', departure: { time: NOW + 300 } }],
+        },
+      },
+    ],
+  });
+  stubFetch({ [VICTORIA]: oneTrip('100003', '95-VIC', 6), [COWICHAN]: frozen });
+  const shared = normalizeConfig({ stops: '100003' });
+  const board = await fetchDepartures(shared, shared.watched.stops[0], {
+    now: NOW_MS,
+    mono: NOW_MS,
+  });
+  assert.deepEqual(
+    board.map((departure) => departure.route),
+    ['95'],
   );
 });

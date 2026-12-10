@@ -288,9 +288,15 @@ export function createStopBlueprint(stop) {
           return fetchDepartures(config, stop).catch((err) => {
             if (err instanceof NoRealtimeError && hasTimetable(stop.id)) {
               logger.debug(`Stop ${platformId}: ${err.message}, the timetable stands in`);
-              return fallbackDepartures(stop).then((departures) =>
-                departures.filter((departure) => departure.minutes <= FALLBACK_HORIZON_MINUTES),
-              );
+              return fallbackDepartures(stop).then((departures) => {
+                const near = departures.filter(
+                  (departure) => departure.minutes <= FALLBACK_HORIZON_MINUTES,
+                );
+                // Only buses beyond the horizon: nothing is known for the
+                // next 12 hours, never "no upcoming departure" without a "~".
+                if (near.length === 0 && departures.length > 0) throw err;
+                return near;
+              });
             }
             throw err;
           });

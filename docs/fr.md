@@ -72,13 +72,15 @@ un **~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ».
   (GTFS-Realtime, HTTPS, ouvert, sans clé), un flux par réseau, lu une fois
   par minute pour tous vos arrêts de ce réseau à la fois. Le serveur les
   reconstruit environ toutes les 15 secondes ; l’intégration ne les lit pas
-  plus souvent que toutes les 30 secondes. Un arrêt n’attend que les flux de
+  plus souvent que toutes les 27 secondes. Un arrêt n’attend que les flux de
   ses propres réseaux.
 - **Un réseau sans temps réel en ce moment** : quand le flux d’un réseau ne
   contient aucun bus (un petit réseau la nuit, ou un flux retiré),
   l’intégration n’affiche pas « aucun passage ». Pour les 21 réseaux que
   Transitous charge (Victoria, Nanaimo, Kamloops, la vallée du Fraser…), la
-  grille horaire prend le relais, chaque horaire marqué **~** ; pour les
+  grille horaire prend le relais pour les 12 heures à venir, chaque horaire
+  marqué **~** (si le prochain bus est plus tardif, les passages sont
+  inconnus) ; pour les
   autres (Kelowna, Kitimat-Stikine, Quesnel, Williams Lake, Revelstoke,
   Merritt, Mount Waddington, Salt Spring Island, Smithers, West Coast,
   Pemberton Valley, Clearwater, 100 Mile House, Ashcroft), les passages sont

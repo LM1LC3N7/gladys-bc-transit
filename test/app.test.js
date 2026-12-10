@@ -337,3 +337,43 @@ test('a system whose feed hangs does not hold the stops of another system', asyn
     globalThis.fetch = realFetch;
   }
 });
+
+test('a refresh reads at most REFRESH_CONCURRENCY devices at once', async () => {
+  // Ten stops of ten systems: ten feeds, none shared.
+  const codes = '101587 111751 110750 102666 102689 103606 162000 115000 118000 160000'.split(' ');
+  const gladys = createFakeGladys();
+  gladys.devices = codes.map((code) => ({
+    external_id: `transit-stop:${code}`,
+    name: code,
+    params: [
+      { name: 'stop_code', value: code },
+      { name: 'routes', value: '' },
+    ],
+  }));
+  const realFetch = globalThis.fetch;
+  let inFlight = 0;
+  let peak = 0;
+  let sent = 0;
+  globalThis.fetch = async () => {
+    sent += 1;
+    inFlight += 1;
+    peak = Math.max(peak, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    inFlight -= 1;
+    return new Response(
+      encodeFeed({
+        timestamp: Math.floor(Date.now() / 1000),
+        entities: [{ tripUpdate: { trip: { tripId: 'T0' } } }],
+      }),
+      { status: 200 },
+    );
+  };
+  try {
+    const config = normalizeConfig({ stops: codes.join(','), watch_lines: false });
+    await refreshCreatedDevices(gladys, config);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.equal(sent, 10);
+  assert.equal(peak, REFRESH_CONCURRENCY);
+});

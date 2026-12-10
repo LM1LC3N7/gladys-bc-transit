@@ -271,3 +271,12 @@ test('a 200 without a stopTimes list is an error, never "no departure"', async (
   assert.deepEqual(await stopTimes('101632'), []);
   clearFallbackCache();
 });
+
+test('Transitous down: four stops read at once send one request, the 503 pauses the rest', async () => {
+  const calls = stubFetch({ '/v5/stoptimes': { status: 503, body: 'down' } });
+  const settled = await Promise.allSettled(
+    ['100000', '100002', '100004', '101632'].map((code) => stopTimes(code)),
+  );
+  assert.equal(settled.filter((result) => result.status === 'rejected').length, 4);
+  assert.equal(calls.length, 1);
+});

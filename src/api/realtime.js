@@ -327,6 +327,30 @@ export class NoRealtimeError extends RealtimeApiError {
 }
 
 /**
+ * A system whose feed header is older than STALE_FEED_SECONDS: the operator's
+ * side has stalled. Not "no service": the server is the one at fault, so the
+ * status line says it is not answering well (no `noService`). Like
+ * NoRealtimeError, the timetable stands in where Transitous has it.
+ */
+export class StaleFeedError extends NoRealtimeError {
+  /**
+   * @param {number[]} operators
+   * @param {number} minutes the age of the oldest stale header
+   */
+  constructor(operators, minutes) {
+    super(operators);
+    const names = operators.map((id) => operatorById(id)?.name ?? String(id)).join(', ');
+    this.name = 'StaleFeedError';
+    this.message = `The real-time feed of ${names} is ${minutes} minutes old`;
+    this.userMessage = {
+      en: `${names}: the real-time feed has not been updated for ${minutes} min, departures unknown.`,
+      fr: `${names} : le flux temps réel n’est plus mis à jour depuis ${minutes} min, passages inconnus.`,
+    };
+    this.noService = false;
+  }
+}
+
+/**
  * Read and decode the feed of one operator id for every watched stop.
  * @param {ReturnType<import('../config.js').normalizeConfig>} config
  * @param {number} operator
@@ -623,6 +647,7 @@ export async function fetchDepartures(
   });
   const nowSeconds = Math.floor(now / 1000);
   const empty = [];
+  let oldest = 0;
   const usable = [];
   for (const operator of operators) {
     const result = merged.operators.get(operator);
@@ -642,11 +667,14 @@ export async function fetchDepartures(
           'its predictions are set aside until it moves again.',
       );
     }
+    if (stale) oldest = Math.max(oldest, nowSeconds - feed.timestamp);
     if (feed.entities === 0 || stale) empty.push(operator);
     else usable.push(feed);
   }
   if (operators.length > 0 && empty.length === operators.length) {
-    throw new NoRealtimeError(empty);
+    throw oldest > 0
+      ? new StaleFeedError(empty, Math.round(oldest / 60))
+      : new NoRealtimeError(empty);
   }
   const departures = departuresFromFeed(
     operators.length > 0 ? { stopTimes: usable.flatMap((feed) => feed.stopTimes) } : merged,

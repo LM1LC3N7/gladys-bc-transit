@@ -394,5 +394,47 @@
     "file": "src/widgets/index.js",
     "from": "name && typeof name === 'object'",
     "to": "false"
+  },
+  {
+    "name": "one negative-cache registry for every system",
+    "file": "src/api/realtime.js",
+    "from": "const failed = feedFailures.get(operator);",
+    "to": "const failed = [...feedFailures.values()][0];"
+  },
+  {
+    "name": "noService sticks after a real failure",
+    "file": "src/devices/outage.js",
+    "from": "entry.noService = err?.noService === true;",
+    "to": "entry.noService = entry.noService || err?.noService === true;"
+  },
+  {
+    "name": "refresh concurrency unbounded",
+    "file": "src/devices/refreshLoop.js",
+    "from": "Math.min(REFRESH_CONCURRENCY, queue.length)",
+    "to": "queue.length"
+  },
+  {
+    "name": "a shared stop reads a frozen feed too",
+    "file": "src/api/realtime.js",
+    "from": "operators.length > 0 ? { stopTimes: usable.flatMap((feed) => feed.stopTimes) } : merged,",
+    "to": "merged,"
+  },
+  {
+    "name": "a frozen header reported as no service",
+    "file": "src/api/realtime.js",
+    "from": "throw oldest > 0",
+    "to": "throw false"
+  },
+  {
+    "name": "Transitous requests all at once",
+    "file": "src/api/transitous.js",
+    "from": "const run = queue.then(() => getJsonNow(path));",
+    "to": "const run = getJsonNow(path);"
+  },
+  {
+    "name": "a fallback beyond 12 h says no departure",
+    "file": "src/devices/stop.js",
+    "from": "if (near.length === 0 && departures.length > 0) throw err;",
+    "to": "if (false) throw err;"
   }
 ]

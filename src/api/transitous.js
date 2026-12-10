@@ -40,7 +40,20 @@ export class TransitousError extends Error {
   }
 }
 
-async function getJson(path) {
+/**
+ * Transitous is read one request at a time: a first read of several stops
+ * while it is down sends ONE request, the 503 pauses the source, and the
+ * others wait for it and are refused without a request.
+ */
+let queue = Promise.resolve();
+
+function getJson(path) {
+  const run = queue.then(() => getJsonNow(path));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function getJsonNow(path) {
   const response = await request(`${TRANSITOUS_API_URL}${path}`, {
     headers: { Accept: 'application/json' },
   });
