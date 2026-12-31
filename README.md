@@ -49,7 +49,7 @@ Requires Gladys **5.3.0** or later.
 - **The stop table** (`gtfs/stops.json`, `gtfs/routes.json`) is generated
   from the 35 static GTFS archives
   (`bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=<id>`, 22 MB in
-  all) by `npm run update-stops` and ships with the image: 11,232 stops, each
+  all) by `npm run update-stops` and ships with the image: 11,269 stops, each
   with the systems serving it (85 stops are shared by two systems, a regional
   route ending downtown), the route labels and, per route and direction, the
   headsign most trips carry. The stop number on the sign is the stop_id of the

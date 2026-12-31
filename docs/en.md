@@ -183,6 +183,7 @@ not been read for a while.
 | "The open data server did not answer well lately: next try in …"         | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.                                                             |
 | "…: no service or an empty real-time feed right now, departures unknown" | The system publishes no bus right now (night), its feed was withdrawn, or its header is over 10 minutes old: wait for the next read. The status stays connected. |
 | A stop stays at 999                                                      | No departure coming (at night), or a route filter matching no route of the stop.                                                                                 |
+| "Stop no longer served"                                                  | The operator removed, moved or suspended this stop. Choose another one with "Find a stop"; the device works again by itself if the stop is served again.         |
 | No **BC – Rapid lines** device                                           | Your systems have no rapid line (only Victoria, Kelowna and Nanaimo have one).                                                                                   |
 
 ## Privacy, data and licences

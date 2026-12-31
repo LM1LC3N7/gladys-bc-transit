@@ -10,6 +10,20 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A stop BC Transit no longer serves said "No upcoming departure". The device, the dashboard card and the
+  scene action now say "Stop no longer served" (« Arrêt plus desservi »), and the stop search and the
+  nearby stops leave it out. Your device and its number stay, and it works again by itself if the stop is
+  served again. The 7 stops concerned: 140322, 144010, 144030, 144295, 149003, 559001 and 559002.
+- When Transitous does not know one of the platforms of a stop, the departures of the others are shown
+  instead of an error for the whole stop. When it knows none, the departures are said to be unavailable.
+
+### Changed
+
+- The stop list is up to date (timetable of 2026-12-31): 37 more stops. Every stop keeps its number: your
+  devices stay as they are.
+
 ## [0.1.3] - 2026-12-31
 
 ### Fixed

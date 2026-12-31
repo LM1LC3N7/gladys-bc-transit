@@ -142,6 +142,11 @@ cards.
   labels. Trip headsigns per route and direction are stable ("Blink - to
   Langford"): `gtfs/routes.json` keeps the most common one (`headsigns`).
   Stop names are mixed case already.
+- **Stops gone from the GTFS**: `update-stops` keeps every key in place. One whose
+  stop_ids the GTFS has no more goes in `retired` of `gtfs/stops.json`: never
+  proposed, still read, "Stop no longer served" once neither the real time nor Transitous has it
+  (2026-12-31: 11,269 codes, 7 of them retired). Merely suspended stops, still in the GTFS, are not retired.
+  `npm run update-stops -- <folder>` reads local archives (`<id>.zip`).
 - **Real time**: one TripUpdates per id, `application/x-protobuf`, no
   Last-Modified, header rebuilt every 15 to 18 s (02:51:03, 02:51:21,
   02:51:39 UTC, Kelowna). Victoria 0.46 MB, 10,916 stop time updates, every

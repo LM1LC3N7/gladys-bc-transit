@@ -21,12 +21,14 @@ const DATA_DIR = new URL('../../gtfs/', import.meta.url);
 /**
  * `scheduleOnly`: the operator's real-time feed leaves the stop out (the TTC
  * publishes no prediction for its subway): its departures are the timetable.
+ * `retired`: the GTFS has the stop no more. It is kept for the devices already
+ * created, and never proposed.
  * `operators`: the operator ids of the systems serving the stop, the bigger
  * one first (85 stops are shared by two systems, a regional route ending
  * downtown).
  * @typedef {{ code: string, name: string, lat: number, lon: number,
  *   ids: string[], query: string[], scheduleOnly: boolean,
- *   operators: number[] }} Stop
+ *   operators: number[], retired: boolean }} Stop
  */
 
 /** @type {{ stops: Stop[], byCode: Map<string, Stop>, generated: string } | null} */
@@ -38,6 +40,7 @@ let routes = null;
 function loadStops() {
   if (!table) {
     const raw = JSON.parse(readFileSync(new URL('stops.json', DATA_DIR), 'utf8'));
+    const retired = new Set(raw.retired);
     const stops = raw.stops.map(([code, name, lat, lon, ids, query, scheduleOnly, operators]) => ({
       code,
       name,
@@ -47,6 +50,7 @@ function loadStops() {
       query,
       scheduleOnly: scheduleOnly === 1,
       operators: Array.isArray(operators) ? operators : [],
+      retired: retired.has(code),
     }));
     table = {
       stops,
@@ -165,7 +169,7 @@ export function distanceMeters(a, b) {
 }
 
 /**
- * The stops within `radiusMeters` of a point, closest first.
+ * The stops within `radiusMeters` of a point, closest first, the retired ones left out.
  * @param {{ lat: number, lon: number }} point
  * @param {number} radiusMeters
  * @param {{ operators?: number[] }} [options] the systems kept (all when empty)
@@ -178,6 +182,7 @@ export function stopsNear(point, radiusMeters, { operators = [] } = {}) {
   return loadStops()
     .stops.filter(
       (stop) =>
+        !stop.retired &&
         Math.abs(stop.lat - point.lat) <= dLat &&
         Math.abs(stop.lon - point.lon) <= dLon &&
         servedBy(stop, operators),
@@ -199,7 +204,7 @@ export function fold(text) {
 
 /**
  * The stops whose name holds every word of the query, or whose code is the
- * query: "legislature", "100002", "douglas fort".
+ * query: "legislature", "100002", "douglas fort". The retired ones are left out.
  * @param {string} query
  * @param {{ limit?: number, operators?: number[] }} [options] `operators`: the
  *   systems searched (all when empty); a stop code typed whole is always found
@@ -208,7 +213,8 @@ export function fold(text) {
 export function searchStops(query, { limit = 8, operators = [] } = {}) {
   const words = fold(query).split(' ').filter(Boolean);
   if (words.length === 0) return [];
-  const exact = stopByCode(query);
+  const known = stopByCode(query);
+  const exact = known?.retired ? null : known;
   const folded = words.join(' ');
   // The best answers first: the stop named exactly so ("Rideau", the
   // station), then the names that start with the query, then the others.
@@ -219,7 +225,7 @@ export function searchStops(query, { limit = 8, operators = [] } = {}) {
   };
   const matches = loadStops()
     .stops.filter((stop) => {
-      if (stop === exact) return false;
+      if (stop === exact || stop.retired) return false;
       if (!servedBy(stop, operators)) return false;
       const name = ` ${fold(stop.name)} `;
       return words.every((word) => name.includes(` ${word}`));

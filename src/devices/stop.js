@@ -41,6 +41,7 @@ import { changedStates } from './stateCache.js';
 import { publishDeviceStates } from './publish.js';
 import { fetchDepartures, NoRealtimeError, RealtimeApiError } from '../api/realtime.js';
 import {
+  DeparturesUnavailableError,
   fallbackDepartures,
   hasTimetable,
   knownStop,
@@ -340,14 +341,23 @@ export function createStopBlueprint(stop) {
 
     async onPoll(gladys, config) {
       const ids = gladys.externalIds(DEVICE_TYPE, platformId);
-      const departures = await this.read(config);
-
-      logger.info(`Stop ${platformId}: ${departures.length} departure(s) upcoming`);
+      let departures = [];
+      let unavailable = null;
+      try {
+        departures = await this.read(config);
+        logger.info(`Stop ${platformId}: ${departures.length} departure(s) upcoming`);
+      } catch (err) {
+        if (!(err instanceof DeparturesUnavailableError && err.retired)) throw err;
+        // Not an outage: the stop is served no more, and the device says so at once.
+        unavailable = err;
+      }
 
       const states = [
         {
           device_feature_external_id: ids.feature(SUMMARY_FEATURE),
-          text: formatSummary(departures.slice(0, config.max_departures), config.language),
+          text: unavailable
+            ? unavailable.summary[config.language]
+            : formatSummary(departures.slice(0, config.max_departures), config.language),
         },
       ];
 
@@ -369,8 +379,11 @@ export function createStopBlueprint(stop) {
 
       const updates = changedStates(states);
       if (updates.length > 0) {
+        if (unavailable) logger.warn(`Stop ${platformId}: ${unavailable.message}`);
         await publishDeviceStates(gladys, ids.device, updates);
       }
+      // No reading: an unknown board is neither remembered nor compared.
+      if (unavailable) return undefined;
       // The whole board, not the published slice: the scene triggers watch
       // every route of the stop (see src/scenes/triggers.js).
       return departures;

@@ -12,17 +12,21 @@
 //
 // Stop ids and codes are stable across the operator's schedule changes; run
 // this script before a release when the operator adds stops (a code missing
-// from the table is reported to the user as unknown).
+// from the table is reported to the user as unknown). The keys of the table in
+// place are kept (`keepKeys`): they are in the devices of the users.
+// `npm run update-stops -- <folder>` reads archives already downloaded, one
+// `<operator id>.zip` per system.
 //
 // No dependency: the archive is read with a minimal ZIP reader (central
 // directory + raw inflate, both in node:zlib's reach) and a CSV parser that
 // handles the quoted fields of GTFS.
 // -----------------------------------------------------------------------------
 
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
 import { NETWORK, OPERATORS } from '../src/network.js';
 import { USER_AGENT } from '../src/api/http.js';
+import { distanceMeters, fold } from '../src/api/stops.js';
 
 /**
  * The files of a ZIP archive, by name, read on demand.
@@ -291,24 +295,144 @@ export function mergeStops(tables) {
   return [...byCode.values()].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }));
 }
 
+/**
+ * The stop_ids of stop_times.txt: the stops with at least one call. The file is the
+ * big one of a GTFS (300 MB at Translink SEQ): read byte by byte, never as one text.
+ * @param {Buffer} stopTimes
+ * @returns {Set<string>}
+ */
+export function servedStopIds(stopTimes) {
+  const NEW_LINE = 10;
+  const QUOTE = 34;
+  const COMMA = 44;
+  const unquote = (text) =>
+    text
+      .replace(/^\uFEFF/, '')
+      .trim()
+      .replace(/^"|"$/g, '');
+  const headerEnd = stopTimes.indexOf(NEW_LINE);
+  const header = stopTimes.toString('utf8', 0, headerEnd).split(',').map(unquote);
+  const column = header.indexOf('stop_id');
+  if (column === -1) throw new Error('stop_times.txt has no stop_id');
+  const served = new Set();
+  let field = 0;
+  let start = headerEnd + 1;
+  let quoted = false;
+  for (let i = start; i <= stopTimes.length; i += 1) {
+    const byte = i < stopTimes.length ? stopTimes[i] : NEW_LINE;
+    if (byte === QUOTE) quoted = !quoted;
+    else if (!quoted && (byte === COMMA || byte === NEW_LINE)) {
+      if (field === column) served.add(unquote(stopTimes.toString('utf8', start, i)));
+      field = byte === COMMA ? field + 1 : 0;
+      start = i + 1;
+    }
+  }
+  return served;
+}
+
+/** A stop moved by less than this is the same stop, with its stop_id or its name. */
+const SAME_PLACE_METERS = 100;
+/** With both, it may have crossed a junction. */
+const SAME_STOP_METERS = 500;
+
+/** Whether two entries of one stop code are the same stop: stop_id, name and position. */
+function sameStop(old, stop) {
+  const sameId = stop[4].some((id) => old[4].includes(id));
+  const sameName = fold(old[1]) === fold(stop[1]);
+  if (!sameId && !sameName) return false;
+  const [from, to] = [old, stop].map(([, , lat, lon]) => ({ lat, lon }));
+  return distanceMeters(from, to) <= (sameId && sameName ? SAME_STOP_METERS : SAME_PLACE_METERS);
+}
+
+/**
+ * The new table with every key of the one in place: the key is in the external_id of
+ * the devices, one that changes or goes away is a device lost.
+ *
+ * A stop the GTFS has no more keeps its entry and is `retired`: still read (it may come
+ * back), never proposed. When it is known to have a new number (`renumbered`), the entry
+ * reads that one too, and the new number has its own entry, the one proposed.
+ * A code the GTFS gives to another stop, or whose stop has another code, keeps its old
+ * entry, and is listed for a human. A new stop enters the table once a trip calls there,
+ * unless it is one of the table under another code: it would be proposed twice.
+ *
+ * @template {[string, string, number, number, string[], string[], ...unknown[]]} Stop
+ * @param {Stop[]} stops what `buildStops` made of the new GTFS
+ * @param {Stop[]} known the table in place
+ * @param {{ inGtfs: Set<string>, served: Set<string>, renumbered?: Record<string, string> }} gtfs
+ *   `inGtfs`: every stop_id of stops.txt; `served`: those of stop_times.txt;
+ *   `renumbered`: old code → new code
+ * @returns {{ stops: Stop[], retired: string[], unmatched: string[] }}
+ */
+export function keepKeys(stops, known, { inGtfs, served, renumbered = {} }) {
+  const keys = new Set(known.map(([key]) => key));
+  const knownIds = new Set(known.flatMap(([, , , , ids]) => ids));
+  const isNew = (id) => served.has(id) && !knownIds.has(id);
+  const table = new Map(
+    stops
+      .filter(([key, , , , ids]) => keys.has(key) || ids.some(isNew))
+      .map((stop) => [stop[0], stop]),
+  );
+  const fresh = new Map(table);
+  const retired = [];
+  const unmatched = [];
+  for (const old of known) {
+    const [key, , , , ids] = old;
+    const stop = fresh.get(key);
+    if (stop && sameStop(old, stop)) continue;
+    table.set(key, old);
+    const next = fresh.get(renumbered[key]);
+    const own = ids.filter((id) => !next?.[4].includes(id));
+    if (stop || own.some((id) => inGtfs.has(id))) {
+      unmatched.push(key);
+      continue;
+    }
+    retired.push(key);
+    if (next) table.set(key, old.with(4, [...own, ...next[4]]).with(5, next[5]));
+  }
+  return {
+    stops: [...table.values()].sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true })),
+    retired,
+    unmatched,
+  };
+}
+
+/** What a file of gtfs/ holds now, under one key. */
+const inPlace = (name, key) =>
+  existsSync(`gtfs/${name}.json`)
+    ? JSON.parse(readFileSync(`gtfs/${name}.json`, 'utf8'))[key]
+    : undefined;
+
+/** The archive of a system: already downloaded (folder given as first argument), else the operator's. */
+async function readArchive(operator) {
+  const folder = process.argv[2];
+  if (folder) return readFileSync(`${folder}/${operator.id}.zip`);
+  const url = NETWORK.gtfs.url(operator.id);
+  console.log(`Downloading ${url} (${operator.name})…`);
+  const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
+  if (!response.ok) throw new Error(`${url} answered HTTP ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
 async function main() {
   const { stopName } = NETWORK.gtfs;
   const generated = new Date().toISOString().slice(0, 10);
   const tables = [];
-  const routes = {};
-  const headsigns = {};
+  const inGtfs = new Set();
+  const served = new Set();
+  // A route the GTFS has no more keeps its label: the real time may run ahead of it, or behind.
+  const routes = { ...inPlace('routes', 'routes') };
+  const headsigns = { ...inPlace('routes', 'headsigns') };
   for (const operator of OPERATORS) {
-    const url = NETWORK.gtfs.url(operator.id);
-    console.log(`Downloading ${url} (${operator.name})…`);
-    const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-    if (!response.ok) throw new Error(`${url} answered HTTP ${response.status}`);
-    const entries = zipEntries(Buffer.from(await response.arrayBuffer()));
+    const entries = zipEntries(await readArchive(operator));
     const read = (name) => {
       const entry = entries.get(name);
       if (!entry) throw new Error(`${name} missing from the archive of ${operator.name}`);
       return parseCsv(entry().toString('utf8'));
     };
-    const stops = buildStops(read('stops.txt'), stopName);
+    const rows = read('stops.txt');
+    for (const row of rows) inGtfs.add(row.stop_id);
+    for (const id of servedStopIds(entries.get('stop_times.txt')())) served.add(id);
+    const stops = buildStops(rows, stopName);
     if (stops.length === 0) throw new Error(`${operator.name}: no stop with a code`);
     tables.push({ id: operator.id, stops });
     // Route ids carry the system ("95-VIC"): they never collide.
@@ -316,7 +440,11 @@ async function main() {
     Object.assign(headsigns, buildHeadsigns(read('trips.txt')));
   }
   tables.sort((a, b) => b.stops.length - a.stops.length);
-  const stops = mergeStops(tables);
+  const { stops, retired, unmatched } = keepKeys(
+    mergeStops(tables),
+    inPlace('stops', 'stops') ?? [],
+    { inGtfs, served },
+  );
   const sortedRoutes = Object.fromEntries(
     Object.entries(routes).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })),
   );
@@ -328,7 +456,7 @@ async function main() {
     'gtfs/stops.json',
     `{"generated":"${generated}","source":${JSON.stringify(source)},"terms":${JSON.stringify(NETWORK.gtfs.termsUrl)},"stops":[\n` +
       stops.map((stop) => JSON.stringify(stop)).join(',\n') +
-      '\n]}\n',
+      `\n],"retired":${JSON.stringify(retired)}}\n`,
   );
   writeFileSync(
     'gtfs/routes.json',
@@ -343,6 +471,10 @@ async function main() {
       `(${stops.filter((stop) => stop[7].length > 1).length} shared), ` +
       `${Object.keys(sortedRoutes).length} routes written to gtfs/`,
   );
+  console.log(`Kept, though not in this GTFS any more: ${retired.join(', ') || 'none'}`);
+  if (unmatched.length > 0) {
+    console.log(`Kept as they were, their code or their stop changed: ${unmatched.join(', ')}`);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

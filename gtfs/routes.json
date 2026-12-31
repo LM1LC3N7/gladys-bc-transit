@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-31",
  "source": "https://bct.tmix.se/Tmix.Cap.TdExport.WebApi/gtfs/?operatorIds=<operator id>",
  "terms": "https://www.bctransit.com/open-data/terms-of-use/",
  "routes": {
@@ -488,7 +488,7 @@
   ],
   "8-VIC": [
    "Oak Bay via Finlayson",
-   "Interurban via Finlayson"
+   "Tillicum Ctr via Finlayson"
   ],
   "9-VIC": [
    "UVic via Gorge/Hillside",
@@ -548,7 +548,7 @@
   ],
   "26A-VIC": [
    "",
-   "to Uptown only - Blanshard St"
+   "to Uptown only - Douglas St"
   ],
   "27-VIC": [
    "Gordon Head via Shelbourne",
@@ -588,7 +588,7 @@
   ],
   "39-VIC": [
    "UVic via Royal Oak",
-   "Interurban via Royal Oak"
+   "to Royal Oak Exch only"
   ],
   "40-VIC": [
    "UVic via Admirals/McKenzie",
@@ -799,7 +799,7 @@
    "Peachland"
   ],
   "23-KEL": [
-   "Lake Country Via Airport",
+   "Lake Country",
    "UBCO Via Airport"
   ],
   "24-KEL": [
@@ -980,7 +980,7 @@
   ],
   "17-KAM": [
    "Downtown Via Dallas",
-   "Wildlife Park Via Dallas"
+   "Wildlife Park To Dallas/Barnhartvale"
   ],
   "18-KAM": [
    "Mt. Paul",
@@ -1971,7 +1971,7 @@
    ""
   ],
   "53-PRR": [
-   "Crestview",
+   "Crestview Special",
    ""
   ],
   "54-PRR": [
