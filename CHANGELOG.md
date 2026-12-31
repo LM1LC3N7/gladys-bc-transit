@@ -10,6 +10,14 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- When a system publishes no real time and its timetable stands in, a quiet stop next to a busy one could
+  say "no departure", or miss departures: Transitous also answered for the stops around it, whose buses
+  filled the list. Only the stop itself is asked now, for instance 100889 and 120084. The lines and
+  directions given with a stop, by the stop search and in the suggestions, no longer miss some for the same
+  reason. The number of requests does not change.
+
 ## [0.1.2] - 2026-12-31
 
 ### Fixed

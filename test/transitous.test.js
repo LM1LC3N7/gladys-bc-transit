@@ -280,3 +280,42 @@ test('Transitous down: four stops read at once send one request, the 503 pauses 
   assert.equal(settled.filter((result) => result.status === 'rejected').length, 4);
   assert.equal(calls.length, 1);
 });
+
+/**
+ * Transitous at a crossing: it answers for the stops around too, soonest first and
+ * `n` at most, unless asked for this stop only (as measured on 2026-12-31).
+ */
+const crossing = (own) => (href) => {
+  const query = new URL(href).searchParams;
+  const alone = query.get('radius') === '1' && query.get('exactRadius') === 'true';
+  const busy = Array.from({ length: 30 }, (_, i) => ({ minutes: 1 + 3 * i, stopId: 'busy' }));
+  const listed = [...own, ...(alone ? [] : busy)].sort((a, b) => a.minutes - b.minutes);
+  return stopTimesPayload(NOW, listed.slice(0, Number(query.get('n'))));
+};
+
+test('a quiet stop next to a busy one shows its own departures, in one request', async () => {
+  // Majestic Dr at Hawthorne St, next to a busy stop.
+  const own = [{ minutes: 125, stopId: stopByCode('101299').query[0] }];
+  const calls = stubFetch({ '/v5/stoptimes': crossing(own) });
+  assert.equal((await stopTimes('101299')).length, 1);
+  assert.equal(calls.length, 1);
+  assert.notEqual(formatRoutes(await describeStop('101299')), '');
+});
+
+test('a station is asked with its platforms, a code of several poles pole by pole', async () => {
+  const stop = stopByCode('101299');
+  const { ids, query } = stop;
+  const calls = stubFetch({ '/v5/stoptimes': crossing([]) });
+  const alone = () =>
+    calls.splice(0).map(({ url }) => new URL(url).searchParams.get('exactRadius') === 'true');
+  try {
+    stop.ids = [...query, 'platform'];
+    await stopTimes('101299');
+    assert.deepEqual(alone(), [false]);
+    stop.query = [...query, 'platform'];
+    await stopTimes('101299');
+    assert.deepEqual(alone(), [true, true]);
+  } finally {
+    Object.assign(stop, { ids, query });
+  }
+});

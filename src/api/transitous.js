@@ -168,6 +168,19 @@ export function tidyHeadsign(headsign, route) {
   return value || String(headsign ?? '').trim();
 }
 
+// Only the stop itself: by default Transitous answers for the stops around it
+// too (the other side of the street, the next bay), and a busy one fills the answer:
+// the quiet stop next to it would read as empty. One metre: some poles are drawn
+// two metres apart.
+const THIS_STOP_ONLY = '&radius=1&exactRadius=true';
+
+/**
+ * Whether a code stands for a whole station: asked by one id, its departures leave
+ * from others. Asked alone, that id has none of its own.
+ * @param {{ ids: string[], query: string[] }} stop
+ */
+const isStation = (stop) => stop.ids.length > stop.query.length;
+
 /**
  * The next departures at one Transitous stop id, restricted to the GTFS stops
  * of the code: Transitous answers for every stop of a station group (the bus
@@ -175,13 +188,16 @@ export function tidyHeadsign(headsign, route) {
  * bay 1.
  * @param {string} id GTFS stop_id (a station answers for its platforms)
  * @param {number} count
- * @param {Set<string>} ids the GTFS stop_ids the departures may leave from
+ * @param {{ ids: string[], query: string[] }} stop the code: the GTFS stop_ids the
+ *   departures may leave from, and the ones asked
  * @param {string} prefix the Transitous prefix of the stop's system
  * @param {{ takesTurns?: boolean }} [options] see `request`
  */
-async function stopTimesAt(id, count, ids, prefix, options) {
+async function stopTimesAt(id, count, stop, prefix, options) {
+  const ids = new Set(stop.ids);
   const payload = await getJson(
-    `/v5/stoptimes?stopId=${encodeURIComponent(prefix + id)}&n=${count}`,
+    `/v5/stoptimes?stopId=${encodeURIComponent(prefix + id)}&n=${count}` +
+      (isStation(stop) ? '' : THIS_STOP_ONLY),
     options,
   );
   // A 200 without the list ({}, {"error": …}, a null list) is a failed read,
@@ -235,9 +251,8 @@ export async function stopTimes(code, { count = 10, takesTurns = false } = {}) {
   if (!prefix) {
     throw new TransitousError(`Stop ${code}: Transitous does not load its system`);
   }
-  const ids = new Set(stop.ids);
   const lists = await Promise.all(
-    stop.query.map((id) => stopTimesAt(id, count, ids, prefix, { takesTurns })),
+    stop.query.map((id) => stopTimesAt(id, count, stop, prefix, { takesTurns })),
   );
   return lists.flat().sort((a, b) => a.time - b.time);
 }
