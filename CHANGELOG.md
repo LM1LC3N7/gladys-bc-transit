@@ -19,6 +19,13 @@ the notes of the version's GitHub Release.
 - Stop 140322 (Kelowna, Hollywood Rd N at Aurora Cr), renumbered 140335 at the same place, works again
   under the number you chose. The search proposes the new number.
 - When Transitous does not know a stop, the departures are said to be unavailable, not the whole service.
+- A short failure of BC Transit no longer empties the devices nor loses events. They show 999 or "Unknown"
+  after about 3 minutes, three failed reads in a row at least; it was after three failed reads, one minute
+  when the refresh interval is 30 seconds. "Departure approaching" forgets the thresholds crossed
+  meanwhile only after 5 minutes without a good read.
+- "Line status changed" starts, once, for a line that went down or came back while BC Transit was not
+  answering, or while its alerts were too old, at the first good read. Such an event was lost.
+- Gladys refusing the values for a moment (a restart) is no longer said to be a failure of BC Transit.
 
 ### Changed
 

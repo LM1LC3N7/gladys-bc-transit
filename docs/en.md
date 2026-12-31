@@ -83,21 +83,23 @@ are grey: "~12 min" means "scheduled in 12 minutes".
   2 minutes.
 
 When the server answers with an error, is overloaded (HTTP 429, 5xx) or does
-not answer, the integration leaves that feed alone for a minute, then 2, 4…
-up to 6 hours, or longer if the server asks for it (`Retry-After`, capped at
-6 hours). Each system pauses on its own: Kelowna failing does not stop
-Victoria. This pause survives a restart of the integration. One failed read
-changes nothing on the devices; after 3 failed reads in a row (or 5 minutes),
-they show 999 and an empty route (stops), `Unknown` (rapid lines) and “No
-data right now” in the summary, and the status line of the integration says
-when the next try is, until the next good read. The widgets and the scene
-actions say it too.
+not answer, the integration leaves that feed alone for a minute, then 2, 4… up
+to 6 hours, or longer if the server asks for it (`Retry-After`, capped at 6
+hours). Each system pauses on its own: Kelowna failing does not stop Victoria.
+This pause survives a restart of the integration. One failed read changes
+nothing on the devices; after about 3 minutes (3 failed reads in a row at
+least), they show 999 and an empty route (stops), `Unknown` (rapid lines) and
+“No data right now” in the summary, and the status line of the integration
+says when the next try is, until the next good read. The widgets and the scene
+actions say it too. A line disrupted or restored meanwhile starts its scenes,
+once, at the first good read. Beyond 5 minutes, "Departure approaching" does
+not announce late the thresholds crossed meanwhile.
 
 The BC Transit licence on its data is revocable: if a feed disappears (the
 server answers 404 or 410), the devices of that system show the departures
-unknown after 3 failed reads or 5 minutes, not old values. Such a feed (or
-one answering an HTML page) is asked once per refresh interval, whatever the
-number of stops of the system.
+unknown after about 3 minutes, not old values. Such a feed (or one answering
+an HTML page) is asked once per refresh interval, whatever the number of stops
+of the system.
 
 ## Watching other stops (work, school…)
 

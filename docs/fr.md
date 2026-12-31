@@ -98,18 +98,20 @@ répond pas, l’intégration laisse ce flux tranquille une minute, puis 2, 4…
 jusqu’à 6 heures, ou plus si le serveur le demande (`Retry-After`, plafonné à
 6 heures). Chaque réseau a sa propre pause : Kelowna en échec n’arrête pas
 Victoria. Cette pause survit à un redémarrage de l’intégration. Une lecture
-ratée ne change rien aux appareils ; après 3 lectures ratées de suite (ou 5
-minutes), ils affichent 999 et une ligne vide (arrêts), `Inconnu` (lignes
-rapides) et « Pas de données pour l’instant » dans le résumé, et la ligne
-d’état de l’intégration dit quand aura lieu le prochain essai, jusqu’à la
-prochaine bonne lecture. Les widgets et les actions de scène le disent aussi.
+ratée ne change rien aux appareils ; après environ 3 minutes (3 lectures
+ratées de suite au moins), ils affichent 999 et une ligne vide (arrêts),
+`Inconnu` (lignes rapides) et « Pas de données pour l’instant » dans le
+résumé, et la ligne d’état de l’intégration dit quand aura lieu le prochain
+essai, jusqu’à la prochaine bonne lecture. Les widgets et les actions de scène
+le disent aussi. Une ligne perturbée ou rétablie entre-temps lance ses scènes,
+une fois, à la première bonne lecture. Au-delà de 5 minutes, « Passage
+imminent » n’annonce pas en retard les seuils franchis entre-temps.
 
-La licence de BC Transit sur ses données est révocable : si un flux
-disparaît (le serveur répond 404 ou 410), les appareils de ce réseau
-affichent les passages inconnus après 3 lectures ratées ou 5 minutes, pas
-d’anciennes valeurs. Un tel flux (ou un flux qui répond par une page HTML)
-est demandé une fois par intervalle de rafraîchissement, quel que soit le
-nombre d’arrêts du réseau.
+La licence de BC Transit sur ses données est révocable : si un flux disparaît
+(le serveur répond 404 ou 410), les appareils de ce réseau affichent les
+passages inconnus après environ 3 minutes, pas d’anciennes valeurs. Un tel
+flux (ou un flux qui répond par une page HTML) est demandé une fois par
+intervalle de rafraîchissement, quel que soit le nombre d’arrêts du réseau.
 
 ## Suivre d’autres arrêts (travail, école…)
 
