@@ -756,12 +756,6 @@
     "to": ""
   },
   {
-    "name": "a removed stop is not told from an unknown one",
-    "file": "src/api/transitous.js",
-    "from": "stopByCode(code)?.retired === true",
-    "to": "false"
-  },
-  {
     "name": "a removed stop is proposed nearby",
     "file": "src/api/stops.js",
     "from": "        !stop.retired &&\n",
@@ -784,12 +778,6 @@
     "file": "src/api/stops.js",
     "from": "retired: retired.has(code)",
     "to": "retired: false"
-  },
-  {
-    "name": "every quiet stop is removed",
-    "file": "src/api/realtime.js",
-    "from": "!stopByCode(stop.id)?.retired || servedAgain",
-    "to": "servedAgain"
   },
   {
     "name": "back in service is forgotten",
@@ -940,5 +928,41 @@
     "file": "scripts/update-stops.mjs",
     "from": "  if (!sameId && !sameName) return false;\n",
     "to": ""
+  },
+  {
+    "name": "a renumbered stop is said removed",
+    "file": "src/api/stops.js",
+    "from": " && !Object.hasOwn(NETWORK.gtfs.renumbered, code)",
+    "to": ""
+  },
+  {
+    "name": "a removed stop is not told from an unknown one",
+    "file": "src/api/transitous.js",
+    "from": "stopByCode(code)?.removed === true",
+    "to": "false"
+  },
+  {
+    "name": "every quiet stop is removed",
+    "file": "src/api/realtime.js",
+    "from": "!stopByCode(stop.id)?.removed || servedAgain",
+    "to": "servedAgain"
+  },
+  {
+    "name": "the feed says a renumbered stop removed",
+    "file": "src/api/realtime.js",
+    "from": "stopByCode(stop.id)?.removed",
+    "to": "stopByCode(stop.id)?.retired"
+  },
+  {
+    "name": "Transitous says a renumbered stop removed",
+    "file": "src/api/transitous.js",
+    "from": "stopByCode(code)?.removed",
+    "to": "stopByCode(code)?.retired"
+  },
+  {
+    "name": "update-stops forgets the renumbered stop",
+    "file": "scripts/update-stops.mjs",
+    "from": "{ inGtfs, served, renumbered },",
+    "to": "{ inGtfs, served },"
   }
 ]

@@ -414,7 +414,7 @@ async function readArchive(operator) {
 }
 
 async function main() {
-  const { stopName } = NETWORK.gtfs;
+  const { stopName, renumbered } = NETWORK.gtfs;
   const generated = new Date().toISOString().slice(0, 10);
   const tables = [];
   const inGtfs = new Set();
@@ -443,7 +443,7 @@ async function main() {
   const { stops, retired, unmatched } = keepKeys(
     mergeStops(tables),
     inPlace('stops', 'stops') ?? [],
-    { inGtfs, served },
+    { inGtfs, served, renumbered },
   );
   const sortedRoutes = Object.fromEntries(
     Object.entries(routes).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })),

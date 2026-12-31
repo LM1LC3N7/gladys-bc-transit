@@ -24,6 +24,7 @@ import { WIDGETS } from '../src/widgets/index.js';
 import { NETWORK } from '../src/network.js';
 import { keepKeys, servedStopIds } from '../scripts/update-stops.mjs';
 
+const KELOWNA = new URL(NETWORK.realtime.tripUpdatesUrl(47)).pathname;
 const TRIP_UPDATES = new URL(NETWORK.realtime.tripUpdatesUrl(14)).pathname;
 /** Sarsons 120 blck: not in the GTFS of 2026-12-31. */
 const REMOVED = '144010';
@@ -204,6 +205,44 @@ test('stop_times.txt gives the stops with a call', () => {
   assert.deepEqual(served([header, ...lines].join('\r\n')), ['10', '20']);
   assert.deepEqual(served('stop_id,trip_id\n30,T1\n31,T2'), ['30', '31']);
   assert.throws(() => servedStopIds(Buffer.from('trip_id\nT1\n')), /no stop_id/);
+});
+
+test('a renumbered stop shows the departures of its new number', async () => {
+  const [[old, next], ...others] = Object.entries(NETWORK.gtfs.renumbered);
+  assert.deepEqual([old, next, others], ['140322', '140335', []]);
+  const [from, to] = [stopByCode(old), stopByCode(next)];
+  assert.deepEqual([from.retired, to.retired, from.name], [true, false, to.name]);
+  assert.deepEqual([from.ids, from.query], [[old, ...to.ids], to.ids]);
+  const config = configOf({ stops: old });
+  for (const id of from.ids) {
+    clearRealtimeCache();
+    stubFetch({ [KELOWNA]: feedAt(id) });
+    assert.equal((await fetchDepartures(config, config.watched.stops[0])).length, 1, id);
+  }
+});
+
+test('a renumbered stop is never said removed', async () => {
+  const [old, next] = ['140322', '140335'];
+  assert.deepEqual([stopByCode(old).retired, stopByCode(old).removed], [true, false]);
+  assert.equal(stopByCode(REMOVED).removed, true);
+  assert.equal(stopByCode(next).removed, false);
+  // No bus at all, as every night: like any stop, an empty board.
+  const gladys = createFakeGladys();
+  const config = configOf({ stops: old, max_departures: 1, language: 'fr' });
+  const device = `transit-stop:${old}`;
+  stubFetch({ [KELOWNA]: feedAt(stopByCode(SERVED).ids[0]) });
+  await pollDevice(gladys, { external_id: device }, config);
+  assert.deepEqual(
+    gladys.published.map(({ state, text }) => state ?? text),
+    ['Aucun passage à venir', NO_DEPARTURE_MINUTES, ''],
+  );
+  const action = await SCENE_ACTIONS.get_next_departures(gladys, {
+    fields: { stop: device },
+    config,
+  });
+  assert.deepEqual([action.summary, action.count], ['Aucun passage à venir', 0]);
+  // Whatever finds it unknown does not call it removed either.
+  assert.equal(new DeparturesUnavailableError(old).retired, false);
 });
 
 test('a new GTFS keeps every key, retires what is gone, and gives no key to another stop', () => {

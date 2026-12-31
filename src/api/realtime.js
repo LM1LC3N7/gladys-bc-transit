@@ -629,14 +629,14 @@ export async function getStopFeed(config, stop, { now = Date.now() } = {}) {
 const servedAgain = new Set();
 
 /**
- * Throws for a stop the operator has removed (`retired`) while the feed has nothing for
+ * Throws for a stop the operator has removed (`removed`) while the feed has nothing for
  * it, whatever the route filter: an empty board would read "no upcoming departure".
  * @param {{ stopTimes: object[] }} feed
  * @param {{ id: string, routes: string[] }} stop
  * @param {number} nowSeconds
  */
 function assertServed(feed, stop, nowSeconds) {
-  if (!stopByCode(stop.id)?.retired || servedAgain.has(stop.id)) return;
+  if (!stopByCode(stop.id)?.removed || servedAgain.has(stop.id)) return;
   if (departuresFromFeed(feed, { ...stop, routes: [] }, nowSeconds).length === 0) {
     throw new DeparturesUnavailableError(stop.id);
   }

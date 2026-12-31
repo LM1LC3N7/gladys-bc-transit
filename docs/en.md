@@ -166,8 +166,14 @@ not been read for a while.
 
 **Actions:**
 
-- **Read the next departures**: e.g. a message every morning "Your 95 comes
-  in {{minutes}} minutes".
+- **Read the next departures**: e.g. a message every morning "Your 95 comes in
+  {{minutes}} minutes". When the stop is no longer served, or the timetable
+  service does not know it, the action still succeeds: the **Departure board**
+  (`summary`) reads "Stop no longer served" or "Timetable unavailable", and
+  the numbers (`minutes`, `following_minutes`, `count`) are **empty**. `count`
+  is 0 only when no departure is coming. When the data server does not answer,
+  the action fails and gives no value. In both cases the condition "`count` =
+  0" is false.
 - **Read a line status**: returns the status, the alert message and `normal`
   (true or false).
 

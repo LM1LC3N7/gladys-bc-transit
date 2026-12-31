@@ -47,12 +47,12 @@ export class TransitousError extends Error {
 
 /**
  * The departures of a stop are unknown, which is not "no departure": Transitous
- * does not know the stop, or the operator serves it no more (`retired`).
+ * does not know the stop, or the operator serves it no more (`removed`).
  */
 export class DeparturesUnavailableError extends TransitousError {
   /** @param {string} code the stop code */
   constructor(code) {
-    const retired = stopByCode(code)?.retired === true;
+    const retired = stopByCode(code)?.removed === true;
     super(`Stop ${code} ${retired ? 'is not served any more' : 'is unknown to Transitous'}`);
     this.name = 'DeparturesUnavailableError';
     this.retired = retired;

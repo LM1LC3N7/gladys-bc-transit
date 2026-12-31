@@ -230,6 +230,12 @@ export const NETWORK = {
       String(row.stop_name ?? '')
         .replace(/\s+/g, ' ')
         .trim(),
+    /**
+     * The stops BC Transit gave another number, old → new: same name, same direction, 39 m
+     * apart, same route 14, checked by hand against the GTFS of 2026-12-31. When in doubt,
+     * the old one is only retired (see `keepKeys` in scripts/update-stops.mjs).
+     */
+    renumbered: { 140322: '140335' },
     keepStop: () => true,
     scheduleOnlyRoutes: [],
     routeLabel: () => null,
