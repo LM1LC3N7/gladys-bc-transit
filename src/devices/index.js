@@ -56,7 +56,7 @@ import {
 } from '../config.js';
 import { NETWORK, operatorById } from '../network.js';
 import { getSuggestions } from './suggestions.js';
-import { forgetSceneReading, publishSceneEvents } from '../scenes/triggers.js';
+import { forgetSceneReading, missSceneReading, publishSceneEvents } from '../scenes/triggers.js';
 
 const logger = createLogger({ name: 'devices' });
 
@@ -191,6 +191,7 @@ export async function pollDevice(gladys, device, config) {
     reading = await blueprint.onPoll(gladys, config);
   } catch (err) {
     readFailed(blueprint.key, intervalMs);
+    missSceneReading(blueprint.key);
     // Gladys refused the states: the source did answer, nothing is down.
     if (err instanceof PublishError) recordReadSuccess(blueprint.key);
     else await publishOutage(gladys, blueprint, config, err);
@@ -198,7 +199,10 @@ export async function pollDevice(gladys, device, config) {
   }
   recordReadSuccess(blueprint.key);
   // A stop whose departures are unknown (src/devices/stop.js): nothing to share.
-  if (reading === undefined) return;
+  if (reading === undefined) {
+    missSceneReading(blueprint.key);
+    return;
+  }
   recordReading(blueprint.key, reading);
   await publishSceneEvents(
     gladys,

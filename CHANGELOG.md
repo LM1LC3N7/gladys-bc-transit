@@ -26,6 +26,7 @@ the notes of the version's GitHub Release.
 - "Line status changed" starts, once, for a line that went down or came back while BC Transit was not
   answering, or while its alerts were too old, at the first good read. Such an event was lost.
 - Gladys refusing the values for a moment (a restart) is no longer said to be a failure of BC Transit.
+- A vehicle that left while BC Transit was not answering is no longer announced when it answers again.
 
 ### Changed
 
