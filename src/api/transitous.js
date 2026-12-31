@@ -208,6 +208,7 @@ async function stopTimesAt(id, count, ids, prefix, options) {
       // the same one several days ahead, and a loop calls twice in one run.
       passage:
         entry.tripId && `${gtfsId(entry.tripId)}|${Number.isFinite(scheduled) ? scheduled : at}`,
+      planned: Math.floor((Number.isFinite(scheduled) ? scheduled : at) / 1000),
       time: Math.floor(at / 1000),
       realtime: entry.realTime === true,
       delaySeconds: Number.isFinite(scheduled) ? Math.round((at - scheduled) / 1000) : 0,
@@ -342,6 +343,8 @@ export async function scheduledDepartures(stop, { now = Date.now() } = {}) {
       headsign: departure.headsign,
       tripId: departure.tripId,
       passage: departure.passage,
+      planned: departure.planned,
+      timetable: true,
       time: departure.time,
       minutes: Math.max(0, Math.floor((departure.time - nowSeconds) / 60)),
       delaySeconds: departure.delaySeconds,

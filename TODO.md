@@ -122,6 +122,19 @@
   `THIRD_PARTY_NOTICES.md`).
 - **No `keywords`** in the manifest; `countries: ["CA"]` with
   `gladys_version: ">=5.3.0"` (multi_select in `config_schema` is older).
+- **Stops always in error** (review pause r1, I1): the pause of Transitous is shared by
+  every stop, so after it the one that failed the least in a row goes first, for two
+  minutes at most (`mustYield`, src/api/http.js); a stop that has not asked for five
+  minutes (removed) is not waited for.
+- **One bus, two sources** (review pause r1, I2): the feed names a call by its trip and
+  stop_sequence, the timetable by its trip and planned time. When the timetable stands in for the feed, or back, a call
+  not known under its new name takes the memory of the call of the same trip planned
+  within 5 minutes (`passageOf`, src/scenes/triggers.js). The planned time of the feed
+  is `time - delay`: on 2026-12-31 it was the time of Transitous to the
+  second for 53 calls out of 53 at 3 stops of Victoria, and 21 of 17,858 predictions
+  had no delay. The two calls of a loop were 8 to 48 minutes apart in Victoria and
+  Kelowna, or one minute apart (the same stop twice in a row: the board shows one).
+  Kept in memory only: a restart forgets it.
 
 ## Open questions for Louis
 

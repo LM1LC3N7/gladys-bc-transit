@@ -16,12 +16,13 @@ the notes of the version's GitHub Release.
   each one doubled the pause of the source, up to 6 hours without data after a
   short outage. A good answer already on its way does not lift the pause any
   more; it puts the count of failures back to one.
-- One stop always in error no longer holds back the others of the timetable: after a pause,
-  it lets them be read first (two minutes at most).
+- Stops always in error, however many, no longer hold back the others of the timetable: after a
+  pause, those that failed the least are read first (the ones in error wait two minutes at most).
 - "Departure approaching" trigger: it fires once per departure and threshold. It could start a scene several
   times for one bus when the estimate went back and forth around the threshold (6, 5, 6, 5 minutes), or, with the
   timetable, when the list also holds the same trip of the next days.
-  An outage or a changed configuration does not announce the same bus again.
+  An outage, a changed configuration, or the timetable standing in for an empty or stale real-time feed (and back)
+  does not announce the same bus again.
 - The same trigger: a bus missing from one refresh, just when it crosses the threshold, now fires at
   the next one.
 
