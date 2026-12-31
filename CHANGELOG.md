@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-31
+
 ### Fixed
 
 - When a system publishes no real time and its timetable stands in, a quiet stop next to a busy one could
@@ -75,6 +77,7 @@ the notes of the version's GitHub Release.
   BC Transit named as the source of the data in the documentation and the
   status line, as its Open Data Terms of Use ask.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-bc-transit/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-bc-transit/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/LM1LC3N7/gladys-bc-transit/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/LM1LC3N7/gladys-bc-transit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-bc-transit/releases/tag/v0.1.1
