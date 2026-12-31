@@ -156,3 +156,5 @@
 ## Next patch
 
 Next patch (review r3 minors): refresh healthy networks before the Transitous fallback queue; pin REFRESH_CONCURRENCY with a test; test an empty fallback timetable.
+
+Next patch: at the start, a healthy stop placed after K stops in error waits 2^K - 1 minutes once (src/api/http.js), the CHANGELOG says however many
