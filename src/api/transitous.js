@@ -204,6 +204,10 @@ async function stopTimesAt(id, count, ids, prefix, options) {
       route,
       headsign: tidyHeadsign(entry.headsign, route),
       tripId: gtfsId(entry.tripId),
+      // What the scenes follow. The trip alone is not enough: a quiet stop lists
+      // the same one several days ahead, and a loop calls twice in one run.
+      passage:
+        entry.tripId && `${gtfsId(entry.tripId)}|${Number.isFinite(scheduled) ? scheduled : at}`,
       time: Math.floor(at / 1000),
       realtime: entry.realTime === true,
       delaySeconds: Number.isFinite(scheduled) ? Math.round((at - scheduled) / 1000) : 0,
@@ -218,8 +222,8 @@ async function stopTimesAt(id, count, ids, prefix, options) {
  *
  * @param {string} code the stop code of the sign
  * @param {{ count?: number, takesTurns?: boolean }} [options] `takesTurns`: see `request`
- * @returns {Promise<{ route: string, headsign: string, tripId: string, time: number,
- *   realtime: boolean, delaySeconds: number }[]>}
+ * @returns {Promise<{ route: string, headsign: string, tripId: string, passage: string,
+ *   time: number, realtime: boolean, delaySeconds: number }[]>}
  */
 export async function stopTimes(code, { count = 10, takesTurns = false } = {}) {
   const stop = stopByCode(code);
@@ -337,6 +341,7 @@ export async function scheduledDepartures(stop, { now = Date.now() } = {}) {
       route: departure.route,
       headsign: departure.headsign,
       tripId: departure.tripId,
+      passage: departure.passage,
       time: departure.time,
       minutes: Math.max(0, Math.floor((departure.time - nowSeconds) / 60)),
       delaySeconds: departure.delaySeconds,
