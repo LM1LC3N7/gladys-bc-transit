@@ -47,15 +47,16 @@ export class TransitousError extends Error {
  */
 let queue = Promise.resolve();
 
-function getJson(path) {
-  const run = queue.then(() => getJsonNow(path));
+function getJson(path, options) {
+  const run = queue.then(() => getJsonNow(path, options));
   queue = run.catch(() => {});
   return run;
 }
 
-async function getJsonNow(path) {
+async function getJsonNow(path, { takesTurns = false } = {}) {
   const response = await request(`${TRANSITOUS_API_URL}${path}`, {
     headers: { Accept: 'application/json' },
+    takesTurns,
   });
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
@@ -176,10 +177,12 @@ export function tidyHeadsign(headsign, route) {
  * @param {number} count
  * @param {Set<string>} ids the GTFS stop_ids the departures may leave from
  * @param {string} prefix the Transitous prefix of the stop's system
+ * @param {{ takesTurns?: boolean }} [options] see `request`
  */
-async function stopTimesAt(id, count, ids, prefix) {
+async function stopTimesAt(id, count, ids, prefix, options) {
   const payload = await getJson(
     `/v5/stoptimes?stopId=${encodeURIComponent(prefix + id)}&n=${count}`,
+    options,
   );
   // A 200 without the list ({}, {"error": …}, a null list) is a failed read,
   // never "no departure": only an empty list says that.
@@ -214,11 +217,11 @@ async function stopTimesAt(id, count, ids, prefix) {
  * operator's real time where Transitous has it (`realtime: true`).
  *
  * @param {string} code the stop code of the sign
- * @param {{ count?: number }} [options]
+ * @param {{ count?: number, takesTurns?: boolean }} [options] `takesTurns`: see `request`
  * @returns {Promise<{ route: string, headsign: string, tripId: string, time: number,
  *   realtime: boolean, delaySeconds: number }[]>}
  */
-export async function stopTimes(code, { count = 10 } = {}) {
+export async function stopTimes(code, { count = 10, takesTurns = false } = {}) {
   const stop = stopByCode(code);
   if (!stop) {
     throw new TransitousError(`Stop ${code} is not in the stop table`);
@@ -228,7 +231,9 @@ export async function stopTimes(code, { count = 10 } = {}) {
     throw new TransitousError(`Stop ${code}: Transitous does not load its system`);
   }
   const ids = new Set(stop.ids);
-  const lists = await Promise.all(stop.query.map((id) => stopTimesAt(id, count, ids, prefix)));
+  const lists = await Promise.all(
+    stop.query.map((id) => stopTimesAt(id, count, ids, prefix, { takesTurns })),
+  );
   return lists.flat().sort((a, b) => a.time - b.time);
 }
 
@@ -320,7 +325,8 @@ export function formatRoutes(description) {
  */
 export async function scheduledDepartures(stop, { now = Date.now() } = {}) {
   const nowSeconds = Math.floor(now / 1000);
-  const departures = await stopTimes(stop.id, { count: 10 });
+  // A stop always in error lets the others go first (src/api/http.js).
+  const departures = await stopTimes(stop.id, { count: 10, takesTurns: true });
   return departures
     .filter((departure) => departure.time >= nowSeconds - 30)
     .filter(
